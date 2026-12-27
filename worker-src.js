@@ -1,6 +1,7 @@
 // Stash — Cloudflare Worker + Durable Object room server.
 // HTML is injected at build time (build.py replaces __HTML__).
 const HTML = __HTML__;
+const THREE_JS = __THREE__;
 const COLORS = ['red','green','blue','yellow'];
 const json = (o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json','cache-control':'no-store'}});
 const rnd = n => { const a=new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b=>b.toString(16).padStart(2,'0')).join(''); };
@@ -158,6 +159,7 @@ export class Room {
 export default {
   async fetch(req,env){
     const url=new URL(req.url);
+    if(url.pathname==='/three.js')return new Response(THREE_JS,{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'public, max-age=31536000, immutable'}});
     if(url.pathname==='/api/health')return json({ok:true,service:'stash',time:Date.now()});
     if(url.pathname.startsWith('/api/')){
       let body={};
