@@ -6,7 +6,7 @@ Create a game, share the link (`https://stash.reold.top/g/CODE`), friends tap it
 
 ## How it works
 
-- One Cloudflare Worker (`worker.js`, built from `worker-src.js` + `index.html` by `build.py`) serves the whole UI and the game API — no separate frontend host, no cold-starting backend.
+- One Cloudflare Worker (`worker.js`, built from `worker-src.js` + `index.html` by `build.py`) serves the whole UI (full-screen Three.js 3D table, self-hosted at `/three.js`), and the game API — no separate frontend host, no cold-starting backend.
 - Each game room is a Durable Object (`Room` class), so state is strongly consistent and answers in milliseconds at the edge.
 - Rules: match colour/number/symbol, +2/+4 make the next player draw and miss a turn, reverse flips direction (skip with 2 players), skip, wild picks a colour. First to empty their hand wins. Rematch keeps the same table.
 - Icons are official Material Symbols (Rounded) paths from google/material-design-icons: `swap_horiz` for reverse, `block` for skip, plus share/copy/fullscreen/help/group_add/casino/link/refresh/exit_to_app/layers.
