@@ -1,47 +1,25 @@
-# Svelte + TS + Vite
+# Stash
 
-This template should help get you started developing with Svelte and TypeScript in Vite.
+Fast card game by Reold. Live at https://stash.reold.top
 
-## Recommended IDE Setup
+Create a game, share the link (`https://stash.reold.top/g/CODE`), friends tap it, pick a name, play. No install, no sign-up. Or play the bot solo.
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+## How it works
 
-## Need an official Svelte framework?
+- One Cloudflare Worker (`worker.js`, built from `worker-src.js` + `index.html` by `build.py`) serves the whole UI and the game API — no separate frontend host, no cold-starting backend.
+- Each game room is a Durable Object (`Room` class), so state is strongly consistent and answers in milliseconds at the edge.
+- Rules: match colour/number/symbol, +2/+4 make the next player draw and miss a turn, reverse flips direction (skip with 2 players), skip, wild picks a colour. First to empty their hand wins. Rematch keeps the same table.
+- Icons are official Material Symbols (Rounded) paths from google/material-design-icons: `swap_horiz` for reverse, `block` for skip, plus share/copy/fullscreen/help/group_add/casino/link/refresh/exit_to_app/layers.
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
+## Develop
 
-## Technical considerations
-
-**Why use this over SvelteKit?**
-
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
-
-This template contains as little as possible to get started with Vite + TypeScript + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
-
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
-
-**Why `global.d.ts` instead of `compilerOptions.types` inside `jsconfig.json` or `tsconfig.json`?**
-
-Setting `compilerOptions.types` shuts out all other types not explicitly listed in the configuration. Using triple-slash references keeps the default TypeScript setting of accepting type information from the entire workspace, while also adding `svelte` and `vite/client` type information.
-
-**Why include `.vscode/extensions.json`?**
-
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
-
-**Why enable `allowJs` in the TS template?**
-
-While `allowJs: false` would indeed prevent the use of `.js` files in the project, it does not prevent the use of JavaScript syntax in `.svelte` files. In addition, it would force `checkJs: false`, bringing the worst of both worlds: not being able to guarantee the entire codebase is TypeScript, and also having worse typechecking for the existing JavaScript. In addition, there are valid use cases in which a mixed codebase may be relevant.
-
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/rixo/svelte-hmr#svelte-hmr).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```ts
-// store.ts
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+```sh
+python3 build.py          # index.html + worker-src.js -> worker.js
+node snapbolt.mjs http://localhost:8791/ shots/home.png 1280 900
 ```
+
+`snapbolt.mjs` is the fast screenshot runner: chromium headless shell directly, ~0.7–1s per shot, no Playwright install.
+
+Deploy: upload `worker.js` as Worker `stash` with a Durable Object binding `ROOM` -> `Room` (SQLite class migration `v1`), custom domain `stash.reold.top`. See `wrangler.toml`.
+
+Old version: Svelte frontend on GitHub Pages talking to a Deta backend (`backend-1-d2336410.deta.app`) that died — create-game timed out after ~101s. Replaced 2026-12-27.
