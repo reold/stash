@@ -26,7 +26,7 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none}
 .hero{text-align:center;padding:34px 0 8px}
 .hero h1{font-size:clamp(38px,7vw,68px);line-height:1.02;margin:10px 0;letter-spacing:-.04em}
 .hero p{color:var(--muted);font-size:17px;margin:0}
-.fan{display:flex;justify-content:center;height:150px;margin-top:18px}
+.fan{display:flex;justify-content:center;height:158px;margin-top:18px}
 .fan .card{margin:0 -16px;transform:rotate(var(--r));transform-origin:50% 120%}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
 .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:20px}
@@ -43,21 +43,29 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .btn:disabled{opacity:.5;cursor:wait}
 footer{margin-top:auto;padding-top:26px;text-align:center;color:var(--muted);font-size:13px}
 footer a{color:var(--accent);text-decoration:none}
-/* cards */
-.card{position:relative;width:104px;height:150px;border-radius:14px;background:var(--c,#333);border:5px solid #fff;box-shadow:0 14px 28px rgba(0,0,0,.45);color:#fff;flex:none;overflow:hidden}
-.card:before{content:"";position:absolute;inset:16% -18%;border:5px solid rgba(255,255,255,.92);border-radius:50%;transform:rotate(-38deg)}
-.card .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:900;text-shadow:2px 3px 0 rgba(0,0,0,.35)}
-.card .mid svg{width:52px;height:52px;fill:#fff;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
-.card .corner{position:absolute;font-size:17px;font-weight:900;text-shadow:1px 2px 0 rgba(0,0,0,.35);line-height:1}
-.card .corner svg{width:20px;height:20px;fill:#fff}
-.card .tl{top:7px;left:8px}.card .br{bottom:7px;right:8px;transform:rotate(180deg)}
-.card.wild{background:conic-gradient(var(--red) 0 25%,var(--blue) 0 50%,var(--green) 0 75%,var(--yellow) 0)}
+/* cards — own anatomy: filled tilted oval, coloured glyph, mirrored corner indices, black wilds with colour pie */
+.card{position:relative;width:96px;height:150px;border-radius:14px;background:var(--c,#15151c);border:5px solid #fff;box-shadow:0 14px 28px rgba(0,0,0,.45);color:#fff;flex:none;overflow:hidden;container-type:inline-size}
+.card:before{content:"";position:absolute;left:50%;top:50%;width:128cqw;height:82cqw;background:#fff;border-radius:50%;transform:translate(-50%,-50%) rotate(-24deg)}
+.card .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:52cqw;font-weight:900;line-height:1;color:var(--ink,#15151c);z-index:1}
+.card .mid svg{width:64cqw;height:64cqw;fill:currentColor}
+.card .mid .plus{font-size:44cqw;letter-spacing:-.04em}
+.card .mid u{text-decoration:none;border-bottom:.09em solid currentColor;line-height:.92}
+.card .corner{position:absolute;font-size:19cqw;font-weight:900;line-height:1;text-shadow:1px 2px 0 rgba(0,0,0,.35);z-index:2;display:grid;place-items:center;min-width:24cqw;min-height:24cqw}
+.card .corner svg{width:22cqw;height:22cqw;fill:#fff;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.35))}
+.card .corner .plus{font-size:17cqw;letter-spacing:-.03em}
+.card .corner u{text-decoration:none;border-bottom:.1em solid currentColor;line-height:.92}
+.card .tl{top:4cqw;left:5cqw}.card .br{bottom:4cqw;right:5cqw;transform:rotate(180deg)}
+.card.wild{background:#15151c}
+.card.wild:before{width:66cqw;height:66cqw;background:conic-gradient(var(--red) 0 25%,var(--yellow) 0 50%,var(--green) 0 75%,var(--blue) 0);border:4cqw solid #fff;transform:translate(-50%,-50%) rotate(-24deg)}
+.card[data-k="plus4"] .mid{color:#fff}
+.card[data-k="plus4"] .mid .plus{background:#15151c;border:3.5cqw solid #fff;border-radius:999px;padding:2cqw 7cqw 4cqw;font-size:34cqw}
+.card .pie{width:20cqw;height:20cqw;border-radius:50%;background:conic-gradient(var(--red) 0 25%,var(--yellow) 0 50%,var(--green) 0 75%,var(--blue) 0);border:2.5cqw solid #fff}
 .card.back{background:repeating-linear-gradient(45deg,#1c2a55 0 10px,#16224a 10px 20px)}
-.card.back .mid{font-size:21px;letter-spacing:.08em}
-.card.small{width:58px;height:84px;border-width:3px;border-radius:9px}
-.card.small .mid{font-size:15px}
-.card.mini{width:34px;height:50px;border-width:2px;border-radius:6px}
-.card.mini:before{display:none}.card.mini .mid{font-size:6px;letter-spacing:0}
+.card.back:before{width:112cqw;height:72cqw;background:rgba(10,16,40,.55);border:4cqw solid rgba(255,255,255,.9)}
+.card.back .mid{font-size:20cqw;letter-spacing:.1em;color:#fff;text-shadow:2px 3px 0 rgba(0,0,0,.35)}
+.card.small{width:54px;height:84px;border-width:3px;border-radius:9px}
+.card.mini{width:32px;height:50px;border-width:2px;border-radius:6px}
+.card.mini:before{border-width:8cqw}.card.mini .corner{display:none}
 /* game */
 .hidden{display:none!important}
 .status{text-align:center;font-size:18px;font-weight:800;margin:14px 0 4px}
@@ -78,7 +86,7 @@ button.pile:hover .card{transform:translateY(-5px)}
 .dir svg{width:34px;height:34px;fill:var(--accent);transition:transform .4s}
 .dir.rev svg{transform:scaleX(-1)}
 .hand{display:flex;justify-content:center;align-items:flex-end;min-height:252px;padding:38px 16px 48px;overflow-x:auto;overflow-y:hidden}
-.hand .card{margin:0 -22px;transform:rotate(var(--r)) translateY(var(--y));transform-origin:50% 130%;transition:transform .15s}
+.hand .card{width:84px;height:132px;margin:0 -22px;transform:rotate(var(--r)) translateY(var(--y));transform-origin:50% 130%;transition:transform .15s}
 .hand .card.playable{cursor:pointer}
 .hand .card.playable:hover{transform:rotate(var(--r)) translateY(calc(var(--y) - 22px)) scale(1.06);z-index:5}
 .hand .card.dim{filter:saturate(.55) brightness(.72)}
@@ -101,7 +109,7 @@ button.pile:hover .card{transform:translateY(-5px)}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .win{text-align:center;padding:30px 0}
 .win .trophy{font-size:64px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding-top:16px}.fan{height:128px;padding:6px 10px 0}.fan .card{width:min(18vw,70px);height:min(26vw,101px);margin:0 -8px;border-width:4px;transform:rotate(calc(var(--r)*.62))}.fan .card .mid{font-size:30px}.fan .card .mid svg{width:36px;height:36px}.fan .card .corner{font-size:13px}.fan .card .corner svg{width:15px;height:15px}.hand .card{width:76px;height:110px;margin:0 -20px}.hand .card .mid{font-size:34px}.hand .card .mid svg{width:40px;height:40px}.hand{min-height:196px;padding:34px 12px 44px}.card{width:92px;height:132px}.table{gap:16px}.tag{display:none}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding-top:16px}.fan{height:128px;padding:6px 10px 0}.fan .card{width:min(18vw,70px);height:min(28.2vw,110px);margin:0 -8px;border-width:4px;transform:rotate(calc(var(--r)*.62))}.hand .card{width:76px;height:119px;margin:0 -20px}.hand{min-height:196px;padding:34px 12px 44px}.card{width:84px;height:132px}.table{gap:16px}.tag{display:none}}
 </style></head><body>
 <div class="wrap">
 <header>
@@ -201,21 +209,22 @@ const COLORS={red:'#e5484d',green:'#30a46c',blue:'#3e8ef7',yellow:'#f5b301'};
 let S=null, code=null, token=null, poll=null, lastVer=-1;
 
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
-function cardFace(c){
-  if(c.k==='num')return c.v;
+const INK={red:'#d92d20',green:'#12805c',blue:'#1c6fd9',yellow:'#c07d00'};
+function cardFace(c,corner){
+  if(c.k==='num')return (c.v===6||c.v===9)?`<u>${c.v}</u>`:c.v;
   if(c.k==='rev')return ic('swap_horiz','');
   if(c.k==='skip')return ic('block','');
-  if(c.k==='plus2')return '+2';
-  if(c.k==='plus4')return '+4';
-  if(c.k==='wild')return ic('casino','');
+  if(c.k==='plus2')return '<span class="plus">+2</span>';
+  if(c.k==='plus4')return '<span class="plus">+4</span>';
+  if(c.k==='wild')return corner?'<span class="pie"></span>':'';
   return '?';
 }
 function cardEl(c,cls=''){
   const d=document.createElement('div');
   d.className='card '+cls+((c.k==='wild'||c.k==='plus4')?' wild':'');
-  if(COLORS[c.c])d.style.setProperty('--c',COLORS[c.c]);
-  const f=cardFace(c);
-  d.innerHTML=`<span class="corner tl">${f}</span><span class="mid">${f}</span><span class="corner br">${f}</span>`;
+  d.dataset.k=c.k;
+  if(COLORS[c.c]){d.style.setProperty('--c',COLORS[c.c]);d.style.setProperty('--ink',INK[c.c])}
+  d.innerHTML=`<span class="corner tl">${cardFace(c,true)}</span><span class="mid">${cardFace(c)}</span><span class="corner br">${cardFace(c,true)}</span>`;
   d.setAttribute('aria-label',`${c.c||''} ${c.k==='num'?c.v:c.k}`);
   return d;
 }
