@@ -4,7 +4,7 @@
 <meta name="description" content="Stash is a fast card game by Reold. Create a game, share the link, play.">
 <meta property="og:title" content="Stash — join my game">
 <meta property="og:description" content="Tap the link, pick a name, and play. No install, no sign-up.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://stash.reold.top/">
+<meta property="og:type" content="website"><meta property="og:image" content="https://stash.reold.top/og.png"><meta property="og:url" content="https://stash.reold.top/">
 <meta name="twitter:card" content="summary"><meta name="theme-color" content="#04120f">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='18' y='8' width='64' height='84' rx='12' fill='%23e5484d' transform='rotate(-8 50 50)'/%3E%3Cellipse cx='50' cy='50' rx='30' ry='18' fill='none' stroke='white' stroke-width='6' transform='rotate(-35 50 50)'/%3E%3C/svg%3E">
@@ -160,6 +160,14 @@ body.fallback #fallback{display:flex}body.fallback #gl{display:none}
  .actionbar{bottom:calc(6px + env(safe-area-inset-bottom));padding:6px}.actionbar .btn{min-height:52px;font-size:16px}
  .handHint{bottom:calc(72px + env(safe-area-inset-bottom));padding:5px 12px;font-size:12px}
  .heroTitle{top:12%}.heroTitle h1{font-size:38px}.heroTitle p{display:none}
+ #home{align-items:flex-end;justify-content:center;padding:0 0 10px}
+ .panel{width:min(560px,94vw);max-height:86dvh;overflow:auto;padding:12px}
+ .btn{min-height:44px;font-size:15px;padding:8px}
+ .field{min-height:44px}
+ .colorPips{bottom:calc(108px + env(safe-area-inset-bottom))}
+ .colorNow{padding:3px 10px 3px 5px;font-size:12px}
+ .opps{display:none}
+ .centerCard{max-height:84dvh;overflow:auto}
 }
 </style></head><body>
 <canvas id="gl"></canvas><div class="vignette"></div>
@@ -414,6 +422,7 @@ function demoState(kind){window.__demo=kind;const fz=new URLSearchParams(locatio
  if(kind==='hand10'||kind==='hand15'){const extra=[{c:'red',k:'num',v:1},{c:'red',k:'num',v:9},{c:'yellow',k:'skip'},{c:'green',k:'num',v:4},{c:'green',k:'num',v:8},{c:'blue',k:'plus2'},{c:'blue',k:'num',v:2},{c:null,k:'plus4'}];
   const h=kind==='hand10'?hand.concat(extra.slice(0,3)):hand.concat(extra);
   S={...base,you:{id:'me',name:'Aadhi',hand:h},players:base.players.map(p=>p.id==='me'?{...p,count:h.length}:p)};render();return}
+ if(kind==='og'){S=base;render();document.querySelectorAll('.topbar,.statusWrap,.actionbar,.handHint,.colorPips,.opps').forEach(e=>e.style.display='none');return}
  if(kind==='wildblue'){S={...base,top:{c:null,k:'wild'},activeColor:'blue',lastMove:'Mia played wild — blue chosen.'};render();return}
  if(kind==='drew'){S={...base,drewThisTurn:true,lastMove:'You drew a card.'};render();return}
  if(kind==='win'){S={...base,phase:'done',winner:'me',lastMove:'Aadhi emptied their hand.'};render();return}
@@ -504,17 +513,6 @@ const dustGeo=new THREE.BufferGeometry();const dustPos=new Float32Array(150*3);
 for(let i=0;i<150;i++){dustPos[i*3]=(Math.random()-.5)*14;dustPos[i*3+1]=Math.random()*5;dustPos[i*3+2]=(Math.random()-.5)*10}
 dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
 const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffe9b0,size:.045,transparent:true,opacity:.30,depthWrite:false}));scene.add(dust);
-// direction ring
-const ring=new THREE.Group();
-for(let i=0;i<4;i++){const a=i*Math.PI/2;
- const arc=new THREE.Mesh(new THREE.TorusGeometry(2.02,.028,8,40,1.05),
-  new THREE.MeshBasicMaterial({color:0xffcf6e,transparent:true,opacity:.5}));
- arc.rotation.x=Math.PI/2;arc.rotation.z=a;ring.add(arc);
- const cone=new THREE.Mesh(new THREE.ConeGeometry(.11,.30,12),
-  new THREE.MeshBasicMaterial({color:0xffcf6e,transparent:true,opacity:.75}));
- const ea=a+1.05;cone.position.set(Math.cos(ea)*2.02,0,-Math.sin(ea)*2.02);
- cone.rotation.set(0,0,0);cone.rotateX(Math.PI/2);cone.rotateY(-ea);ring.add(cone)}
-ring.position.set(0,.06,-.5);ring.scale.z=.8;ring.visible=false;scene.add(ring);
 // card textures
 const texCache=new Map();
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
@@ -582,17 +580,18 @@ const ease=t=>1-Math.pow(1-t,3),easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function clearGroup(g){while(g.children.length){const m=g.children.pop();g.remove(m)}}
 function layout(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));camera.aspect=w/h;
- const a=w/h;camera.position.set(0,a<.75?9.1:7.2,a<.75?11.3:9.0);camera.lookAt(0,.05,-.45);camera.updateProjectionMatrix();
- hero.position.x=a>1.25?2.1:0;hero.position.y=a<.75?.55:0;hero.scale.setScalar(a<.75?.82:1)}
+ const a=w/h,land=h<500;
+ camera.position.set(0,land?8.6:a<.75?9.1:7.2,land?10.6:a<.75?11.3:9.0);camera.lookAt(0,land?.2:.05,-.45);camera.updateProjectionMatrix();
+ hero.position.x=a>1.25?2.1:0;hero.position.y=a<.75?.55:land?.9:0;hero.scale.setScalar(a<.75?.82:land?.6:1)}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,120));
 if(window.visualViewport)visualViewport.addEventListener('resize',layout);layout();
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();document.body.classList.add('fallback');
  if(window.__stash&&window.__stash.S)window.__stash.render()});
 function handTarget(i,n){const a=innerWidth/innerHeight,mob=a<.75,spread=Math.min(mob?.50:.72,(mob?3.3:6.4)/Math.max(n-1,1)),mid=(n-1)/2,d=i-mid;
  // raised + pulled toward camera so card bottoms clear the table rail (was clipped by it)
- return{x:d*spread,y:(mob?1.22:1.14)-Math.abs(d)*.02,z:3.0-Math.abs(d)*.03,rx:-.30,rz:d*-.045,ry:d*-.04,s:(mob?.75:.90)*(n>12?.82:n>9?.9:1)}}
+ return{x:d*spread,y:(mob?1.22:1.14)-Math.abs(d)*.02,z:3.0-Math.abs(d)*.03,rx:-.30,rz:d*-.045,ry:d*-.04,s:(innerHeight<500?.58:mob?.75:.90)*(n>12?.82:n>9?.9:1)}}
 function sync(S,ctx){mode=S.phase==='lobby'?'lobby':S.phase==='done'?'win':'game';
- hero.visible=false;ring.visible=mode==='game';
+ hero.visible=false;
  clearGroup(gameG);handMeshes=[];oppMeshes=[];
  // deck stack
  deckMesh=new THREE.Group();
@@ -605,7 +604,6 @@ function sync(S,ctx){mode=S.phase==='lobby'?'lobby':S.phase==='done'?'win':'game
  if(S.top){discardMesh=makeCard(S.top);discardMesh.rotation.x=-Math.PI/2;discardMesh.rotation.z=-.14;
   discardMesh.position.set(1.18,.1,-.52);discardMesh.scale.setScalar(.88);gameG.add(discardMesh);
   if(gameG.userData.discardGlow&&COLORS[S.activeColor])gameG.userData.discardGlow.material.color.set(COLORS[S.activeColor]);
-  if(COLORS[S.activeColor])ring.traverse(o=>{if(o.material&&o.material.color)o.material.color.set(S.activeColor==='yellow'?0xffcf6e:COLORS[S.activeColor])});
   const topKey=`${S.top.c}-${S.top.k}-${S.top.v}`;
   if(ctx.prevTopKey&&ctx.prevTopKey!==topKey&&mode==='game'){
    const fromOpp=lastCurrent&&oppCenters[lastCurrent]!==undefined;
@@ -695,7 +693,6 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  const t=now/1000;
  if(hero.visible)heroCards.forEach((m,i)=>{const h=m.userData.home;
   m.position.y=h.y+Math.sin(t*1.25+i*.8)*.09;m.rotation.set(Math.sin(t*.8+i)*.05,h.ry+Math.sin(t*.6+i)*.07,h.rz)});
- if(ring.visible){ring.rotation.y+=dt*(window.__stash.S&&window.__stash.S.direction<0?-.55:.55)}
  dust.rotation.y=t*.012;
  // tweens
  for(let i=tweens.length-1;i>=0;i--){const tw=tweens[i];let p=window.__freeze!==undefined?window.__freeze:(now-tw.t0-tw.delay)/tw.dur;

@@ -21,3 +21,4 @@
 - 2026-12-28 current-colour indicator: status pill (dot + "Blue to play"), discard glow stronger tinted activeColor, direction ring tinted activeColor.
 - 2026-12-28 iOS audio after match: resume on interrupted/suspended (not just suspended), recreate ctx+re-decode buffers if closed, sfx waits for resume before scheduling, resume on pointer/touchend/focus/pageshow/visibility, audioSession=playback every ensure.
 - 2026-12-28 60fps pass: dt-based damping (refresh-rate independent), tweens wall-clock, DOM transitions scoped transform/opacity/border, window.__fps stats exposed. Headless SwiftShader fps not representative of iPhone GPU.
+- 2026-12-28 direction ring/wheel removed entirely; landscape support (camera/hand/CSS compact, screened home/yourturn/lobby/win); og.png remade 1200x630 from ring-free game, no link text, served /og.png + og:image meta.
