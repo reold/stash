@@ -1,0 +1,8 @@
+Sound effects: Kenney (kenney.nl) Casino Audio, Interface Sounds, Music Jingles.
+License: Creative Commons CC0 1.0 Universal (public domain). Credit not mandatory.
+Source packs: https://kenney.nl/assets/casino-audio
+https://kenney.nl/assets/interface-sounds
+https://kenney.nl/assets/music-jingles
+Files converted OGG -> AAC (.m4a) for iOS Safari; shuffle trimmed to 1.4s with fade.
+deal=card-fan-1 play=card-place-1 draw=card-slide-1 shuffle=card-shuffle
+button=click_001 confirm=confirmation_001 error=error_001 win=jingles_STEEL00
