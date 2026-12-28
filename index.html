@@ -254,7 +254,10 @@ const SFX_DATA={"deal": "AAAAHGZ0eXBNNEEgAAACAE00QSBpc29taXNvMgAAA3dtb292AAAAbG1
 const SFX_GAIN={deal:1.5,play:1.35,draw:1.6,shuffle:1.2,button:.7,confirm:.55,error:.8,win:1.0};
 let audioCtx=null,audioMaster=null,sfxBuffers={},muted=localStorage.getItem('stash:muted')==='1';
 function setMuteIcon(){$('#muteBtn').innerHTML=ic(muted?'volume_off':'volume_up');$('#muteBtn').setAttribute('aria-label',muted?'Unmute sounds':'Mute sounds')}
-function ensureAudio(){if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return audioCtx}
+function ensureAudio(){
+ if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(e){}
+ if(audioCtx&&audioCtx.state==='closed'){audioCtx=null;audioMaster=null;sfxBuffers={}}
+ if(audioCtx){if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});return audioCtx}
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
   audioCtx=new AC();audioMaster=audioCtx.createGain();audioMaster.gain.value=muted?0:1;
   const comp=audioCtx.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=6;
@@ -267,15 +270,19 @@ function ensureAudio(){if(audioCtx){if(audioCtx.state==='suspended')audioCtx.res
 const HAPTIC={tap:12,play:[18,30,28],draw:[14,24,14],deal:10,win:[40,60,40,60,90],error:[35,45,35],confirm:16,turn:[22,40,22]};
 function haptic(k){if(muted)return;try{if(navigator.vibrate)navigator.vibrate(HAPTIC[k]||12)}catch(e){}}
 function sfx(n,delay=0){if(muted)return;const ctx=ensureAudio();if(!ctx||!sfxBuffers[n])return;
- try{const src=ctx.createBufferSource();src.buffer=sfxBuffers[n];
+ const play=()=>{try{const src=ctx.createBufferSource();src.buffer=sfxBuffers[n];
   const g=ctx.createGain();g.gain.value=SFX_GAIN[n]||.8;src.connect(g);g.connect(audioMaster);
-  src.start(ctx.currentTime+delay)}catch(e){}}
+  src.start(ctx.currentTime+delay)}catch(e){}};
+ if(ctx.state==='running')play();else ctx.resume().then(play).catch(()=>{})}
 setMuteIcon();
 $('#muteBtn').onclick=()=>{muted=!muted;localStorage.setItem('stash:muted',muted?'1':'0');setMuteIcon();
  if(audioMaster)audioMaster.gain.value=muted?0:1;if(!muted){ensureAudio();setTimeout(()=>sfx('confirm'),60)}toast(muted?'Sounds off':'Sounds on')};
 addEventListener('pointerdown',()=>ensureAudio(),{passive:true});
+addEventListener('touchend',()=>ensureAudio(),{passive:true});
+addEventListener('focus',()=>ensureAudio());
+addEventListener('pageshow',()=>ensureAudio());
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='muteBtn'&&!['drawBtn','startBtn'].includes(b.id)){sfx('button');haptic('tap')}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensureAudio()});
 $('#helpBtn').innerHTML=ic('help');$('#fsBtn').innerHTML=ic('fullscreen');
 $('#botBtn').innerHTML=ic('casino')+'Play the bot';
 $('#createBtn').innerHTML=ic('group_add')+'Create table';
