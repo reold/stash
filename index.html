@@ -612,8 +612,8 @@ const heroCards=[{c:'red',k:'num',v:7},{c:'blue',k:'rev'},{c:'green',k:'skip'},{
  .map((c,i)=>{const m=makeCard(c);m.userData.home={x:(i-2)*1.02,y:1.55+Math.cos((i-2)*.7)*.22,z:Math.abs(i-2)*-.34,rz:(i-2)*-.17,ry:(i-2)*.13};
   m.position.set(m.userData.home.x,m.userData.home.y,m.userData.home.z);hero.add(m);return m});
 const plaqueCache=new Map();let handMeshes=[],oppMeshes=[],deckMesh=null,discardMesh=null,discardStack=[],discardSeq=0,pendingPile=null,hoverIdx=-1,mode='home',confetti=null,oppCenters={},lastCurrent=null;
-const tweens=[],tweenSet=new Set();
-function tween(obj,to,dur,delay=0,arc=0,spinY=0,done){tweenSet.add(obj);tweens.push({obj,from:{p:obj.position.clone(),r:obj.rotation.clone(),s:obj.scale.clone()},
+const tweens=[],tweenSet=new Set();const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(obj,to,dur,delay=0,arc=0,spinY=0,done){if(REDUCED){dur=Math.min(dur,140);delay=0;arc*=.2}tweenSet.add(obj);tweens.push({obj,from:{p:obj.position.clone(),r:obj.rotation.clone(),s:obj.scale.clone()},
  to,dur,delay,arc,spinY,done,t0:performance.now()})}
 const ease=t=>1-Math.pow(1-t,3),easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function clearGroup(g){while(g.children.length){const m=g.children.pop();g.remove(m)}}
@@ -724,7 +724,7 @@ function sync(S,ctx){mode=S.phase==='lobby'?'lobby':S.phase==='done'?'win':'game
  prevHand.forEach(m=>{if(!handMeshes.includes(m)&&!m.userData.flying)releaseCard(m)});
  prevOpp.forEach(m=>{if(!oppMeshes.includes(m))releaseCard(m)});
  lastCurrent=S.current;
- if(mode==='win'&&!confetti)spawnConfetti();
+ if(mode==='win'&&!confetti&&!REDUCED)spawnConfetti();
  if(mode!=='win'&&confetti){scene.remove(confetti);confetti=null}}
 function spawnConfetti(){const n=420,pos=new Float32Array(n*3),col=new Float32Array(n*3),vel=[];
  const cols=[new THREE.Color(0xffb224),new THREE.Color(0xe5484d),new THREE.Color(0x3e8ef7),new THREE.Color(0x30a46c),new THREE.Color(0xffffff)];
@@ -747,6 +747,11 @@ function pick(e){ptr.set((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1
  let o=hits[0].object;while(o&&o.userData.index===undefined&&!o.userData.deck)o=o.parent;return o}
 canvas.addEventListener('pointermove',e=>{const o=pick(e);hoverIdx=o&&o.userData.index!==undefined?o.userData.index:-1;
  canvas.style.cursor=hoverIdx>=0&&handMeshes[hoverIdx]&&handMeshes[hoverIdx].userData.can?'pointer':'default'});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const dir=e.key==='ArrowRight'?1:-1;
+  let n=handMeshes.length;if(!n)return;hoverIdx=((hoverIdx+dir)%n+n)%n;e.preventDefault()}
+ else if((e.key==='Enter'||e.key===' ')&&hoverIdx>=0&&handMeshes[hoverIdx]){window.__stash.playIndex(handMeshes[hoverIdx].userData.index);e.preventDefault()}
+ else if(e.key==='d'||e.key==='D')document.getElementById('drawBtn').click()});
 canvas.addEventListener('pointerdown',e=>{downAt=performance.now();downXY=[e.clientX,e.clientY]});
 canvas.addEventListener('pointerup',e=>{if(!downXY)return;
  const moved=Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1]);downXY=null;
