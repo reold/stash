@@ -89,6 +89,7 @@ svg.ic{width:26px;height:26px;fill:currentColor;flex:none}
 .opp .count .one{color:#ff9d94}
 .actionbar{position:absolute;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:stretch;background:linear-gradient(180deg,rgba(20,54,43,.78),rgba(6,24,19,.88));border:1px solid rgba(255,214,140,.22);border-radius:28px;padding:10px;backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 26px 54px rgba(0,0,0,.52)}
 .actionbar .btn{flex:1;max-width:230px;min-height:72px;font-size:18px;padding:14px 12px}
+.actionbar .btn:disabled{opacity:.42;filter:saturate(.35);pointer-events:none;box-shadow:none}
 .handHint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));text-align:center;color:#ffe9b8;background:rgba(5,20,16,.72);border:1px solid rgba(255,214,140,.28);backdrop-filter:blur(12px);border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px;letter-spacing:.01em;box-shadow:0 14px 30px rgba(0,0,0,.42);pointer-events:none;white-space:nowrap}
 .handHint:empty{display:none}
 /* lobby / win */
@@ -208,8 +209,7 @@ body.fallback #fallback{display:flex}body.fallback #gl{display:none}
 
   <div class="handHint" id="handHint"></div>
   <div class="actionbar" id="actionbar">
-   <button class="btn hidden" id="drawBtn"></button>
-   <button class="btn ghost hidden" id="passBtn">Pass</button>
+   <button class="btn" id="drawBtn"></button>
    <button class="btn ghost" id="shareBtn2"></button>
    <button class="btn ghost" id="leaveBtn"></button>
   </div>
@@ -267,7 +267,7 @@ setMuteIcon();
 $('#muteBtn').onclick=()=>{muted=!muted;localStorage.setItem('stash:muted',muted?'1':'0');setMuteIcon();
  if(audioMaster)audioMaster.gain.value=muted?0:1;if(!muted){ensureAudio();setTimeout(()=>sfx('confirm'),60)}toast(muted?'Sounds off':'Sounds on')};
 addEventListener('pointerdown',()=>ensureAudio(),{passive:true});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='muteBtn'&&!['drawBtn','passBtn','startBtn'].includes(b.id)){sfx('button');haptic('tap')}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='muteBtn'&&!['drawBtn','startBtn'].includes(b.id)){sfx('button');haptic('tap')}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})});
 $('#helpBtn').innerHTML=ic('help');$('#fsBtn').innerHTML=ic('fullscreen');
 $('#botBtn').innerHTML=ic('casino')+'Play the bot';
@@ -308,8 +308,7 @@ $('#shareBtn').onclick=doShare;$('#shareBtn2').onclick=doShare;
 $('#codePill').onclick=async()=>{toast(await copyText(shareUrl())?'Link copied':shareUrl());sfx('confirm')};
 $('#copyBtn').onclick=async()=>{toast(await copyText(shareUrl())?'Link copied':shareUrl())};
 $('#startBtn').onclick=()=>{sfx('shuffle');act({type:'start'})};
-$('#passBtn').onclick=()=>{sfx('button');act({type:'pass'})};
-$('#drawBtn').onclick=()=>{sfx('draw');haptic('draw');act({type:'draw'})};
+$('#drawBtn').onclick=()=>{if(S&&S.drewThisTurn){sfx('button');haptic('tap');act({type:'pass'})}else{sfx('draw');haptic('draw');act({type:'draw'})}};
 $('#leaveBtn').onclick=async()=>{try{await act({type:'leave'},true)}catch(e){}localStorage.removeItem('stash:session');location.href='/'};
 let actBusy=false;async function act(a,silent){if(actBusy)return;actBusy=true;try{const d=await api('/api/action',{code,token,...a});S=d.state;render()}catch(e){if(!silent)toast(e.message)}finally{actBusy=false}}
 function startPoll(){clearInterval(poll);poll=setInterval(async()=>{if(document.hidden||window.__demo)return;
@@ -345,8 +344,9 @@ function render(){if(!S)return;lastVer=S.version;const me=S.you,cur=S.players.fi
   if(mine&&S.drewThisTurn)$('#substatus').textContent='Play the card you drew, or pass.'}
  $('#opps').innerHTML=S.players.filter(p=>!me||p.id!==me.id).map(p=>
   `<div class="opp${p.id===S.current&&S.phase==='play'?' turn':''}"><div class="avatar">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</div><div class="meta"><div class="name">${esc(p.name)}${p.bot?'<small>Bot</small>':''}</div><div class="count"><b>${p.count}</b> card${p.count===1?'':'s'}${p.count===1?' <span class="one">· one left!</span>':''}</div></div></div>`).join('');
- $('#drawBtn').classList.toggle('hidden',!mine||S.drewThisTurn);
- $('#passBtn').classList.toggle('hidden',!(mine&&S.drewThisTurn));
+ const db=$('#drawBtn');db.disabled=!mine;
+ db.innerHTML=S.drewThisTurn?ic('skip_next')+'Pass':ic('layers')+'Draw';
+ db.classList.toggle('ghost',!!S.drewThisTurn);
  $('#handHint').textContent=S.phase==='play'?(mine?'Tap a glowing card to play':''):'' ;
  if(prevPhase!=='play'&&S.phase==='play'){haptic('deal');sfx('shuffle');for(let i=0;i<4;i++)sfx('deal',.35+i*.22)}
  if(prevPhase!=='done'&&S.phase==='done'&&me&&S.winner===me.id){sfx('win');sfx('confirm',.5);haptic('win')}
@@ -393,6 +393,7 @@ function demoState(kind){window.__demo=kind;const fz=new URLSearchParams(locatio
  $('#home').classList.add('hidden');$('#game').classList.remove('hidden');$('#codePill').classList.remove('hidden');$('#codePill').innerHTML=code+ic('content_copy');
  if(kind==='lobby'){S={...base,phase:'lobby',players:base.players.slice(0,2),you:{id:'me',name:'Aadhi',hand:[]}};render();return}
  if(kind==='opp'){S={...base,current:'b',lastMove:'You played red 7.'};render();return}
+ if(kind==='drew'){S={...base,drewThisTurn:true,lastMove:'You drew a card.'};render();return}
  if(kind==='win'){S={...base,phase:'done',winner:'me',lastMove:'Aadhi emptied their hand.'};render();return}
  S=base;render();
  if(kind==='color')setTimeout(()=>pickColor(()=>{}),500);
