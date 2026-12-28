@@ -176,7 +176,7 @@ body.fallback #fallback{display:flex}body.fallback #gl{display:none}
  .statusWrap{top:calc(50px + env(safe-area-inset-top));gap:3px}.status{padding:6px 16px;font-size:17px;min-height:38px}.colorNow{min-height:24px;font-size:12px}.substatus{min-height:24px;font-size:12px;padding:3px 11px}
  .colorNow{padding:3px 10px 3px 5px;font-size:12px}
  .opps{display:flex!important;top:calc(56px + env(safe-area-inset-top));justify-content:space-between;padding:0 calc(14px + env(safe-area-inset-left)) 0 calc(14px + env(safe-area-inset-right));transform:scale(.82);transform-origin:top center}
- .shareUrl{font-size:19px;white-space:nowrap}.centerCard{max-height:82dvh;overflow:auto;transform:translate(-50%,-46%);scrollbar-width:none}.centerCard::-webkit-scrollbar{display:none}.trophy{font-size:44px}
+ .sheet{padding:16px 20px;scrollbar-width:none}.sheet::-webkit-scrollbar{display:none}.sheet p,.sheet li{font-size:14px;line-height:1.45}.sheet h2{font-size:23px;margin-bottom:6px}.shareUrl{font-size:19px;white-space:nowrap}.centerCard{max-height:82dvh;overflow:auto;transform:translate(-50%,-46%);scrollbar-width:none}.centerCard::-webkit-scrollbar{display:none}.trophy{font-size:44px}
 }
 /* Keyboard focus must be visible (field had outline:none, no replacement) */
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:12px}
@@ -689,7 +689,7 @@ function sync(S,ctx){mode=S.phase==='lobby'?'lobby':S.phase==='done'?'win':'game
  const opps=S.players.filter(p=>!S.you||p.id!==S.you.id);
  oppCenters={};opps.forEach((p,pi)=>{const cx=(pi-(opps.length-1)/2)*(innerWidth/innerHeight<.75?1.95:2.25);oppCenters[p.id]=cx;
   const plaque=new THREE.Sprite(new THREE.SpriteMaterial({map:plaqueTex(p),transparent:true,depthWrite:false,depthTest:false}));
-  const land=innerHeight<500;plaque.scale.set(land?1.55:2.2,land?.50:.72,1);plaque.position.set(land?cx*1.55:cx,land?1.15:2.12,land?-1.85:-2.62);plaque.renderOrder=999;plaque.visible=!land;gameG.add(plaque);
+  const land=innerHeight<500;plaque.scale.set(land?1.55:2.05,land?.50:.67,1);plaque.position.set(land?cx*1.55:cx,land?1.15:1.92,land?-1.85:-2.62);plaque.renderOrder=999;plaque.visible=!land;gameG.add(plaque);
   const shown=Math.min(p.count,7),pool=prevOpp.filter(m=>m.userData.pid===p.id);
   for(let i=0;i<shown;i++){const d=i-(shown-1)/2;
    const land2=innerHeight<500;const tg={x:(land2?cx*1.5:cx)+d*(land2?.34:.40),y:land2?.48:.82,z:(land2?-2.35:-2.72)+i*.10,rx:-.20,ry:d*-.035,rz:d*-.055,s:land2?.50:.52};
