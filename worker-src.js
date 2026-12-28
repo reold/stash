@@ -187,7 +187,7 @@ export default {
     let html=HTML;
     const m=url.pathname.match(/^\/g\/([A-Za-z0-9]+)/);
     if(m)html=html.replace('Stash — join my game',`Stash — join game ${m[1].toUpperCase()}`)
-                 .replace('https://stash.reold.top/',`https://stash.reold.top/g/${m[1].toUpperCase()}`);
+                 .replace('og:url" content="https://stash.reold.top/"',`og:url" content="https://stash.reold.top/g/${m[1].toUpperCase()}"`);
     return new Response(html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}});
   }
 };
