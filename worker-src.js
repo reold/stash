@@ -3,6 +3,7 @@
 const HTML = __HTML__;
 const THREE_JS = __THREE__;
 const OG_B64 = __OG__;
+const VER = '__VER__';
 const COLORS = ['red','green','blue','yellow'];
 const json = (o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json','cache-control':'no-store'}});
 const rnd = n => { const a=new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b=>b.toString(16).padStart(2,'0')).join(''); };
@@ -34,10 +35,10 @@ export class Room {
       you: me?{id:me.id,name:me.name,hand:me.hand}:null,
       current:g.current, direction:g.direction, top:g.discard[g.discard.length-1]||null,
       activeColor:g.activeColor, deckCount:g.deck.length, drewThisTurn:!!g.drew,
-      winner:g.winner||null, lastMove:g.lastMove||'', version:g.version||0 };
+      winner:g.winner||null, lastMove:g.lastMove||'', version:g.version||0, topSeq:g.topSeq||0 };
   }
   start(g){
-    g.deck=deck(); g.discard=[]; g.direction=1; g.winner=null; g.drew=false;
+    g.deck=deck(); g.discard=[]; g.direction=1; g.winner=null; g.drew=false; g.topSeq=(g.topSeq||0)+1;
     for(const p of g.players){ p.hand=g.deck.splice(0,g.cardsEach); }
     let top; do{ top=g.deck.pop(); if(top.k==='wild'||top.k==='plus4') g.deck.unshift(top); }while(top.k==='wild'||top.k==='plus4');
     g.discard=[top]; g.activeColor=top.c; g.current=g.players[0].id; g.phase='play';
@@ -60,7 +61,7 @@ export class Room {
     const top=g.discard[g.discard.length-1];
     if(!playable(card,top,g.activeColor))throw new Error('That card does not match. Match the colour, number or symbol.');
     if((card.k==='wild'||card.k==='plus4')&&!COLORS.includes(color))throw new Error('Pick a colour.');
-    p.hand.splice(index,1); g.discard.push(card); g.drew=false;
+    p.hand.splice(index,1); g.discard.push(card); g.drew=false; g.topSeq=(g.topSeq||0)+1;
     g.activeColor=(card.k==='wild'||card.k==='plus4')?color:card.c;
     g.lastMove=`${p.name} played ${label(card)}${(card.k==='wild'||card.k==='plus4')?' and picked '+color:''}.`;
     if(!p.hand.length){ g.phase='done'; g.winner=p.id; g.lastMove=`${p.name} emptied their hand.`; return; }
@@ -103,7 +104,7 @@ export class Room {
         g={code:body.code,phase:'lobby',maxPlayers:Math.min(4,Math.max(2,+body.maxPlayers||2)),
            cardsEach:Math.min(10,Math.max(3,+body.cards||7)),host:me.id,players:[me],
            deck:[],discard:[],direction:1,current:null,activeColor:null,drew:false,winner:null,version:0,updated:Date.now()};
-        if(body.bot){ g.players.push({id:rnd(6),token:rnd(16),name:'Stash Bot',hand:[],bot:true}); this.start(g); }
+        if(body.bot){ g.players.push({id:rnd(6),token:rnd(16),name:'Satashi',hand:[],bot:true}); this.start(g); }
         await this.save(g);
         return json({code:g.code,token:me.token,state:this.view(g,me.token)});
       }
@@ -159,11 +160,14 @@ export class Room {
 export default {
   async fetch(req,env){
     const url=new URL(req.url);
+    const etag='"'+VER+'"';
+    if(req.headers.get('if-none-match')===etag&&(url.pathname==='/'||url.pathname.startsWith('/g/')||url.pathname==='/og.png'||url.pathname==='/three.js'))
+      return new Response(null,{status:304,headers:{etag,'cache-control':url.pathname==='/'||url.pathname.startsWith('/g/')?'no-store':'public, max-age=31536000, immutable'}});
     if(url.pathname==='/og.png'){const bin=atob(OG_B64);const bytes=new Uint8Array(bin.length);
       for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-      return new Response(bytes,{headers:{'content-type':'image/png','cache-control':'public, max-age=86400'}})}
-    if(url.pathname==='/three.js')return new Response(THREE_JS,{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'public, max-age=31536000, immutable'}});
-    if(url.pathname==='/api/health')return json({ok:true,service:'stash',time:Date.now()});
+      return new Response(bytes,{headers:{'content-type':'image/png',etag,'cache-control':'public, max-age=31536000, immutable'}})}
+    if(url.pathname==='/three.js')return new Response(THREE_JS,{headers:{'content-type':'text/javascript; charset=utf-8',etag,'cache-control':'public, max-age=31536000, immutable'}});
+    if(url.pathname==='/api/health')return json({ok:true,service:'stash',version:VER,time:Date.now()});
     if(url.pathname.startsWith('/api/')){
       let body={};
       if(req.method==='POST'){ body=await req.clone().json().catch(()=>({})); }
@@ -188,6 +192,6 @@ export default {
     const m=url.pathname.match(/^\/g\/([A-Za-z0-9]+)/);
     if(m)html=html.replace('Stash — join my game',`Stash — join game ${m[1].toUpperCase()}`)
                  .replace('og:url" content="https://stash.reold.top/"',`og:url" content="https://stash.reold.top/g/${m[1].toUpperCase()}"`);
-    return new Response(html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}});
+    return new Response(html,{headers:{'content-type':'text/html; charset=utf-8',etag,'cache-control':'no-store'}});
   }
 };
