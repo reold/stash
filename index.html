@@ -78,7 +78,7 @@ svg.ic{width:26px;height:26px;fill:currentColor;flex:none}
 .substatus{display:inline-block;margin-top:9px;color:#eef6f0;background:rgba(4,18,14,.58);border:1px solid rgba(255,255,255,.10);backdrop-filter:blur(10px);border-radius:999px;padding:6px 14px;font-weight:750;font-size:14px;min-height:20px}
 .substatus:empty{display:none}
 .opps{display:none!important;position:absolute;top:calc(186px + env(safe-area-inset-top));left:0;right:0;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 12px;pointer-events:none}
-.opp{display:flex;align-items:center;gap:11px;background:linear-gradient(180deg,rgba(22,58,46,.90),rgba(7,28,22,.92));border:1.5px solid rgba(255,255,255,.16);backdrop-filter:blur(16px);border-radius:20px;padding:9px 14px 9px 9px;text-align:left;min-width:142px;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 16px 32px rgba(0,0,0,.42);transition:.25s}
+.opp{display:flex;align-items:center;gap:11px;background:linear-gradient(180deg,rgba(22,58,46,.90),rgba(7,28,22,.92));border:1.5px solid rgba(255,255,255,.16);backdrop-filter:blur(16px);border-radius:20px;padding:9px 14px 9px 9px;text-align:left;min-width:142px;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 16px 32px rgba(0,0,0,.42);transition:border-color .25s,background .25s}
 .opp.turn{border-color:rgba(255,190,64,.95);transform:translateY(-4px) scale(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 3px rgba(255,178,36,.26),0 20px 38px rgba(0,0,0,.5)}
 .opp .avatar{width:42px;height:42px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:950;font-size:19px;color:#241300;background:linear-gradient(180deg,#ffe1a0,var(--gold) 60%,var(--gold2));box-shadow:0 4px 0 #9a5600,inset 0 1px 0 rgba(255,255,255,.75)}
 .opp:nth-child(2) .avatar{background:linear-gradient(180deg,#a8d4ff,#3e8ef7 60%,#1c6fd9);color:#fff;box-shadow:0 4px 0 #124a8f,inset 0 1px 0 rgba(255,255,255,.65)}
@@ -118,7 +118,7 @@ svg.ic{width:26px;height:26px;fill:currentColor;flex:none}
 .colors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .colors button{height:104px;border-radius:24px;border:4px solid rgba(255,255,255,.92);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 8px 0 rgba(0,0,0,.45);font-weight:950;color:#fff;font-size:21px;text-shadow:1px 2px 0 rgba(0,0,0,.35);box-shadow:0 8px 0 rgba(0,0,0,.45)}
 .colors button:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.45)}
-.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:#fff;color:#10201a;font-weight:850;font-size:16px;padding:15px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.5)}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:#fff;color:#10201a;font-weight:850;font-size:16px;padding:15px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:transform .25s,opacity .25s;z-index:60;max-width:92vw;text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.5)}
 .toast.show{opacity:1;transform:translateX(-50%)}
 /* DOM fallback (no WebGL) */
 #fallback{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:90px 12px 110px;background:radial-gradient(900px 600px at 50% 30%,#14532d,#04120f 70%)}
@@ -688,6 +688,7 @@ canvas.addEventListener('pointerup',e=>{if(!downXY)return;
 let last=performance.now(),fpsEMA=60,lowQ=false;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
  fpsEMA=fpsEMA*.95+(1/Math.max(dt,.001))*.05;
+ window.__fps={ema:Math.round(fpsEMA),dt:Math.round(dt*1000*10)/10,pr:renderer.getPixelRatio()};
  if(fpsEMA<34&&now>6000&&now-(frame._qAt||0)>2500){frame._qAt=now;const pr=renderer.getPixelRatio();
   if(pr>2.2)renderer.setPixelRatio(2);else if(pr>1.6)renderer.setPixelRatio(1.5);
   else if(pr>1.1)renderer.setPixelRatio(1);else if(!lowQ){lowQ=true;key.castShadow=false}}
@@ -709,10 +710,11 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  handMeshes.forEach((m,i)=>{if(m.userData.flying||tweens.some(tw=>tw.obj===m))return;const tg=m.userData.target;if(!tg)return;
   const lift=(i===hoverIdx&&m.userData.can)?.46:(m.userData.can?.20+Math.sin(t*2.6+i)*.035:0);
   if(m.userData.halo)m.userData.halo.material.opacity=.45+Math.sin(t*3.2+i)*.22;
-  m.position.x+=(tg.x-m.position.x)*.16;
-  m.position.y+=(tg.y+lift-m.position.y)*.16;
-  m.position.z+=(tg.z+(i===hoverIdx?.24:0)-m.position.z)*.16;
-  const s=tg.s*(i===hoverIdx&&m.userData.can?1.09:1);m.scale.setScalar(m.scale.x+(s-m.scale.x)*.16)});
+  const k=1-Math.exp(-dt*11);
+  m.position.x+=(tg.x-m.position.x)*k;
+  m.position.y+=(tg.y+lift-m.position.y)*k;
+  m.position.z+=(tg.z+(i===hoverIdx?.24:0)-m.position.z)*k;
+  const s=tg.s*(i===hoverIdx&&m.userData.can?1.09:1);m.scale.setScalar(m.scale.x+(s-m.scale.x)*k)});
  if(confetti){const pos=confetti.geometry.attributes.position,vel=confetti.userData.vel;
   for(let i=0;i<vel.length;i++){pos.array[i*3]+=vel[i][0]*dt;pos.array[i*3+1]+=vel[i][1]*dt;pos.array[i*3+2]+=vel[i][2]*dt;
    if(pos.array[i*3+1]<0)pos.array[i*3+1]=4.6}

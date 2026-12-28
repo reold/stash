@@ -20,3 +20,4 @@
 - 2026-12-28 hand picking: sorted by colour/value wilds last (orig index preserved), spread/scale by count (7/10/15 screened, corners visible), playable lift+glow, unplayable dim .88 legible, colour-count pips above hand, tap playable plays immediately. SFX confirmed working by user, draw gain 1.6 live.
 - 2026-12-28 current-colour indicator: status pill (dot + "Blue to play"), discard glow stronger tinted activeColor, direction ring tinted activeColor.
 - 2026-12-28 iOS audio after match: resume on interrupted/suspended (not just suspended), recreate ctx+re-decode buffers if closed, sfx waits for resume before scheduling, resume on pointer/touchend/focus/pageshow/visibility, audioSession=playback every ensure.
+- 2026-12-28 60fps pass: dt-based damping (refresh-rate independent), tweens wall-clock, DOM transitions scoped transform/opacity/border, window.__fps stats exposed. Headless SwiftShader fps not representative of iPhone GPU.
