@@ -94,6 +94,8 @@ svg.ic{width:26px;height:26px;fill:currentColor;flex:none}
 .handHint:empty{display:none}
 .colorPips{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(152px + env(safe-area-inset-bottom));display:flex;gap:6px;pointer-events:none;z-index:5}
 .colorPips:empty{display:none}
+.colorNow{justify-self:center;display:flex;align-items:center;gap:7px;background:rgba(5,20,16,.78);border:1px solid rgba(255,214,140,.30);backdrop-filter:blur(12px);border-radius:999px;padding:5px 13px 5px 7px;font-weight:900;font-size:13px;color:#f7f3e8;text-transform:capitalize}
+.colorNow i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;display:block}
 .colorPips span{display:flex;align-items:center;gap:5px;background:rgba(5,20,16,.72);border:1px solid rgba(255,214,140,.25);backdrop-filter:blur(10px);border-radius:999px;padding:4px 10px 4px 6px;font-weight:900;font-size:13px;color:#f7f3e8}
 .colorPips i{width:14px;height:14px;border-radius:50%;display:block;border:2px solid rgba(255,255,255,.75)}
 /* lobby / win */
@@ -194,7 +196,7 @@ body.fallback #fallback{display:flex}body.fallback #gl{display:none}
  </main>
 
  <main id="game" class="hidden">
-  <div class="statusWrap"><div class="status" id="status"></div><div class="substatus" id="substatus"></div></div>
+  <div class="statusWrap"><div class="status" id="status"></div><div class="colorNow hidden" id="colorNow"></div><div class="substatus" id="substatus"></div></div>
   <div class="opps" id="opps"></div>
 
   <section id="lobby" class="panel centerCard hidden">
@@ -353,6 +355,8 @@ function render(){if(!S)return;lastVer=S.version;const me=S.you,cur=S.players.fi
  db.innerHTML=S.drewThisTurn?ic('skip_next')+'Pass':ic('layers')+'Draw';
  db.classList.toggle('ghost',!!S.drewThisTurn);
  $('#handHint').textContent=S.phase==='play'?(mine?'Tap a glowing card to play':''):'' ;
+ const cn=$('#colorNow');cn.classList.toggle('hidden',!(S.phase==='play'&&S.activeColor));
+ if(S.activeColor)cn.innerHTML=`<i style="background:${COLORS[S.activeColor]}"></i>${S.activeColor} to play`;
  $('#colorPips').innerHTML=(S.phase==='play'&&me)?['red','yellow','green','blue'].map(c=>{
   const n=me.hand.filter(x=>x.c===c).length;return n?`<span><i style="background:${COLORS[c]}"></i>${n}</span>`:''}).join(''):'';
  if(prevPhase!=='play'&&S.phase==='play'){haptic('deal');sfx('shuffle');for(let i=0;i<4;i++)sfx('deal',.35+i*.22)}
@@ -403,6 +407,7 @@ function demoState(kind){window.__demo=kind;const fz=new URLSearchParams(locatio
  if(kind==='hand10'||kind==='hand15'){const extra=[{c:'red',k:'num',v:1},{c:'red',k:'num',v:9},{c:'yellow',k:'skip'},{c:'green',k:'num',v:4},{c:'green',k:'num',v:8},{c:'blue',k:'plus2'},{c:'blue',k:'num',v:2},{c:null,k:'plus4'}];
   const h=kind==='hand10'?hand.concat(extra.slice(0,3)):hand.concat(extra);
   S={...base,you:{id:'me',name:'Aadhi',hand:h},players:base.players.map(p=>p.id==='me'?{...p,count:h.length}:p)};render();return}
+ if(kind==='wildblue'){S={...base,top:{c:null,k:'wild'},activeColor:'blue',lastMove:'Mia played wild — blue chosen.'};render();return}
  if(kind==='drew'){S={...base,drewThisTurn:true,lastMove:'You drew a card.'};render();return}
  if(kind==='win'){S={...base,phase:'done',winner:'me',lastMove:'Aadhi emptied their hand.'};render();return}
  S=base;render();
@@ -588,11 +593,12 @@ function sync(S,ctx){mode=S.phase==='lobby'?'lobby':S.phase==='done'?'win':'game
  deckMesh.position.set(-1.18,.06,-.52);deckMesh.scale.setScalar(.88);deckMesh.userData.deck=true;gameG.add(deckMesh);
  const baseMat=new THREE.MeshBasicMaterial({color:0xffb224,transparent:true,opacity:.16,depthWrite:false});
  [[-1.18,-.52],[1.18,-.52]].forEach(([bx,bz],bi)=>{const base=new THREE.Mesh(new THREE.CircleGeometry(.92,44),
-  bi?new THREE.MeshBasicMaterial({color:0xe5484d,transparent:true,opacity:.30,depthWrite:false}):baseMat);
+  bi?new THREE.MeshBasicMaterial({color:0xe5484d,transparent:true,opacity:.5,depthWrite:false}):baseMat);
   base.rotation.x=-Math.PI/2;base.position.set(bx,.012,bz);base.scale.y=.82;gameG.add(base);if(bi)gameG.userData.discardGlow=base});
  if(S.top){discardMesh=makeCard(S.top);discardMesh.rotation.x=-Math.PI/2;discardMesh.rotation.z=-.14;
   discardMesh.position.set(1.18,.1,-.52);discardMesh.scale.setScalar(.88);gameG.add(discardMesh);
   if(gameG.userData.discardGlow&&COLORS[S.activeColor])gameG.userData.discardGlow.material.color.set(COLORS[S.activeColor]);
+  if(COLORS[S.activeColor])ring.traverse(o=>{if(o.material&&o.material.color)o.material.color.set(S.activeColor==='yellow'?0xffcf6e:COLORS[S.activeColor])});
   const topKey=`${S.top.c}-${S.top.k}-${S.top.v}`;
   if(ctx.prevTopKey&&ctx.prevTopKey!==topKey&&mode==='game'){
    const fromOpp=lastCurrent&&oppCenters[lastCurrent]!==undefined;
