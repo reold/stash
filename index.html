@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input{
 .hidden{display:none!important}
 /* HUD */
 .hud{position:fixed;inset:0;z-index:5;pointer-events:none}
-.hud button,.hud input,.hud .panel{pointer-events:auto}
+.hud button,.hud input,.hud .panel{scrollbar-width:none}.panel::-webkit-scrollbar{display:none}.panel{pointer-events:auto}
 .topbar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;align-items:center;gap:10px}
 .logo{display:flex;align-items:center;gap:9px;font-size:30px;font-weight:950;letter-spacing:-.015em;text-shadow:0 3px 18px rgba(0,0,0,.6)}
 .logo span{color:var(--gold)}
