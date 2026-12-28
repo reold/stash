@@ -34,11 +34,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input{
 .logo span{color:var(--gold)}
 .logoBadge{width:42px;height:42px;border-radius:13px;background:linear-gradient(180deg,#ffc94d,var(--gold) 60%,var(--gold2));display:grid;place-items:center;box-shadow:0 4px 0 #9a5600,0 12px 26px rgba(0,0,0,.45);flex:none}
 .logoBadge svg{width:28px;height:28px;fill:#613583}
-.codepill{display:inline-flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:999px;padding:10px 14px;font-weight:900;letter-spacing:.12em;color:var(--ink)}
+.codepill{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(180deg,#1d4a3a,#0a2a20);border:2px solid rgba(255,201,77,.6);backdrop-filter:blur(14px);border-radius:18px;padding:12px 16px;font-weight:900;letter-spacing:.12em;color:#ffe9b8;box-shadow:0 5px 0 #6b3d00,0 14px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2)}
 .codepill .ic{width:19px;height:19px;color:#ffd166}.codepill:active{transform:scale(.96)}
 .spacer{flex:1}
-.iconbtn{width:54px;height:54px;border-radius:18px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.iconbtn:active{transform:scale(.94)}
+.iconbtn{width:56px;height:56px;border-radius:18px;background:linear-gradient(180deg,#1d4a3a,#0a2a20);border:2px solid rgba(255,201,77,.75);backdrop-filter:blur(14px);display:grid;place-items:center;color:#ffd166;box-shadow:0 5px 0 #6b3d00,0 14px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+.iconbtn .ic{width:30px;height:30px;stroke-width:2.6}.iconbtn:active{transform:translateY(4px);box-shadow:0 1px 0 #6b3d00,0 8px 18px rgba(0,0,0,.5)}
 svg.ic{width:26px;height:26px;fill:currentColor;flex:none}
 /* big game buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:68px;padding:16px 24px;border-radius:20px;font-weight:950;font-size:19px;letter-spacing:-.01em;background:linear-gradient(180deg,#ffc94d,var(--gold) 55%,var(--gold2));color:#241300;box-shadow:0 6px 0 #9a5600,0 18px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .08s,box-shadow .08s,filter .15s}
@@ -98,13 +98,13 @@ svg.ic{width:26px;height:26px;fill:currentColor;flex:none}
 .opp .count .one{color:#ff9d94}
 .actionbar{position:absolute;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:stretch;background:linear-gradient(180deg,rgba(20,54,43,.78),rgba(6,24,19,.88));border:1px solid rgba(255,214,140,.22);border-radius:28px;padding:10px;backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 26px 54px rgba(0,0,0,.52)}
 .actionbar .btn{flex:1;max-width:260px;}
-.actionbar #drawBtn{flex:1.35}.actionbar #leaveBtn{flex:.82;opacity:.88}
+.actionbar #drawBtn{flex:1;max-width:none;font-size:22px;min-height:76px}
 .actionbar .btn{min-height:72px;font-size:18px;padding:14px 12px}
 .btn:active{transform:translateY(2px) scale(.985)}
 .actionbar .btn:disabled{opacity:.42;filter:saturate(.35);pointer-events:none;box-shadow:none}
-.handHint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));text-align:center;color:#ffe9b8;background:rgba(5,20,16,.72);border:1px solid rgba(255,214,140,.28);backdrop-filter:blur(12px);border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px;letter-spacing:.01em;box-shadow:0 14px 30px rgba(0,0,0,.42);pointer-events:none;white-space:nowrap}
+.handHint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom));text-align:center;color:#ffe9b8;background:rgba(5,20,16,.72);border:1px solid rgba(255,214,140,.28);backdrop-filter:blur(12px);border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px;letter-spacing:.01em;box-shadow:0 14px 30px rgba(0,0,0,.42);pointer-events:none;white-space:nowrap}
 .handHint:empty{display:none}
-.colorPips{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(152px + env(safe-area-inset-bottom));display:flex;gap:6px;pointer-events:none;z-index:5}
+.colorPips{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));display:flex;gap:6px;pointer-events:none;z-index:5}
 .colorPips:empty{display:none}
 .colorNow{display:none!important;min-height:28px;display:flex;align-items:center;gap:7px;background:rgba(5,20,16,.78);border:1px solid rgba(255,214,140,.30);backdrop-filter:blur(12px);border-radius:999px;padding:5px 13px 5px 7px;font-weight:900;font-size:13px;color:#f7f3e8;text-transform:capitalize}
 .colorNow i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;display:block}
@@ -120,6 +120,20 @@ svg.ic{width:26px;height:26px;fill:currentColor;flex:none}
 .centerCard .sub{text-align:center;color:var(--muted);font-weight:700;margin:8px 0 4px}
 .centerCard .menu .btn{width:100%}
 .trophy{font-size:84px;text-align:center;line-height:1;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+.fxPop{position:fixed;left:50%;top:42%;z-index:70;pointer-events:none;text-align:center;animation:fxpop 1.15s cubic-bezier(.2,1.6,.35,1) forwards}
+.fxPop .fxCard{width:118px;height:176px;margin:0 auto;border-radius:18px;border:6px solid #fff;display:grid;place-items:center;font-family:Fredoka;font-size:52px;font-weight:700;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 60px var(--fxglow,#ffd166);animation:fxspin 1.15s cubic-bezier(.2,1.4,.35,1) forwards}
+.fxPop .fxLab{margin-top:14px;font-family:Fredoka;font-size:30px;font-weight:700;color:#ffe9b8;text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 24px rgba(255,201,77,.8)}
+@keyframes fxpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(.92)}}
+@keyframes fxspin{0%{transform:rotateY(0) rotate(-14deg)}55%{transform:rotateY(360deg) rotate(6deg)}100%{transform:rotateY(360deg) rotate(-3deg)}}
+.shake{animation:shake .45s ease}@keyframes shake{0%,100%{transform:none}20%{transform:translate(-7px,3px) rotate(-.6deg)}45%{transform:translate(6px,-4px) rotate(.6deg)}70%{transform:translate(-4px,-2px)}}
+.fxBit{position:fixed;z-index:69;width:10px;height:16px;border-radius:3px;pointer-events:none;animation:fxbit 1s ease-out forwards}
+@keyframes fxbit{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fxPop,.fxPop .fxCard,.shake{animation-duration:.01s}.fxBit{display:none}}
+.turnGlow{position:fixed;left:0;right:0;height:22dvh;pointer-events:none;z-index:2;opacity:0;transition:opacity .6s}
+#glowMine{bottom:0;background:radial-gradient(90% 100% at 50% 115%,rgba(255,201,77,.55),rgba(255,201,77,.12) 55%,transparent 75%)}
+#glowOpp{top:0;background:radial-gradient(90% 100% at 50% -15%,rgba(120,180,255,.5),rgba(120,180,255,.10) 55%,transparent 75%)}
+.turnGlow.on{opacity:1;animation:glowPulse 2.2s ease-in-out infinite}
+@keyframes glowPulse{50%{filter:brightness(1.35)}}
 /* sheet/toast */
 .scrim{position:fixed;inset:0;background:rgba(2,10,8,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:end center;z-index:40;padding:12px}
 .sheet{background:linear-gradient(180deg,rgba(23,64,52,.52),rgba(8,32,26,.58));backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35);border:1px solid rgba(255,214,140,.30);border-radius:28px;padding:24px;width:min(560px,100%);max-height:88dvh;overflow:auto;box-shadow:0 34px 80px rgba(0,0,0,.6);animation:rise .28s cubic-bezier(.2,1.4,.4,1)}
@@ -130,7 +144,8 @@ svg.ic{width:26px;height:26px;fill:currentColor;flex:none}
 .colors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .colors button{height:92px;border-radius:24px;border:4px solid rgba(255,255,255,.92);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 8px 0 rgba(0,0,0,.45);font-weight:950;color:#fff;font-size:21px;text-shadow:1px 2px 0 rgba(0,0,0,.35);box-shadow:0 8px 0 rgba(0,0,0,.45)}
 .colors button:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.45)}
-.toast{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-16px);z-index:60;background:#fff;color:#10201a;font-weight:850;font-size:16px;padding:15px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:transform .25s,opacity .25s;z-index:60;max-width:92vw;text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.5)}
+.toast{position:fixed;left:50%;top:calc(132px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-10px) scale(.96);z-index:60;display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,rgba(23,64,52,.72),rgba(8,32,26,.78));backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,214,140,.45);color:#ffe9b8;font-family:Fredoka,system-ui,sans-serif;font-weight:600;letter-spacing:.01em;font-size:16px;padding:13px 20px 13px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,1.4,.4,1),opacity .22s;max-width:92vw;text-align:left;box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+.toast:before{content:"";width:10px;height:10px;flex:none;border-radius:50%;background:var(--gold,#f5b942);box-shadow:0 0 12px rgba(245,185,66,.9)}
 .toast.show{opacity:1;transform:translateX(-50%)}
 /* DOM fallback (no WebGL) */
 #fallback{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:90px 12px 110px;background:radial-gradient(900px 600px at 50% 30%,#14532d,#04120f 70%)}
@@ -152,7 +167,7 @@ body.fallback #fallback{display:flex}body.fallback #gl{display:none}
  .heroTitle{top:8%;text-align:left;left:6vw;right:auto}.heroTitle h1{font-size:64px}
  .heroTitle p{margin-left:0}
  .panel{width:480px}
- .actionbar{left:50%;right:auto;transform:translateX(-50%);width:min(780px,calc(100% - 24px))}.actionbar .btn{flex:1;min-width:190px}
+ .actionbar{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 24px))}.actionbar .btn{flex:1}
  .opps{top:calc(198px + env(safe-area-inset-top))}
 }
 @media(max-width:560px){
@@ -198,11 +213,14 @@ body.fallback #fallback{display:flex}body.fallback #gl{display:none}
 <canvas id="gl"></canvas><div class="vignette"></div><div class="grain"></div>
 <div id="fallback"><div class="fbRow" id="fbPiles"></div><div class="fbHand" id="fbHand"></div></div>
 
+<div class="turnGlow" id="glowOpp"></div><div class="turnGlow" id="glowMine"></div>
 <div class="hud">
  <div class="topbar">
   <div class="logo"><span class="logoBadge" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g transform="matrix(-1 0 0 -1 24 24)"><path d="M17,4a2,2,0,0,0-2-2H4A2,2,0,0,0,2,4V20a2,2,0,0,0,2,2H15a2,2,0,0,0,2-2ZM5.5,7a1,1,0,1,1,1-1A1,1,0,0,1,5.5,7Zm4,7c-1,1-3,2-3-1s3-4,3-4,3,1,3,4S10.5,15,9.5,14Zm4,5a1,1,0,1,1,1-1A1,1,0,0,1,13.5,19Z"/><path d="M20,3H19V20a2,2,0,0,1-2,2h3a2,2,0,0,0,2-2V5A2,2,0,0,0,20,3Z"/></g></svg></span>Stash</div>
   <button class="codepill hidden" id="codePill" aria-label="Copy game link"></button>
   <div class="spacer"></div>
+  <button class="iconbtn hidden" id="shareBtn2" aria-label="Share game"></button>
+  <button class="iconbtn hidden" id="leaveBtn" aria-label="Leave game"></button>
   <button class="iconbtn" id="muteBtn" aria-label="Sound on or off"></button>
   <button class="iconbtn" id="helpBtn" aria-label="How to play"></button>
   <button class="iconbtn" id="fsBtn" aria-label="Fullscreen"></button>
@@ -248,11 +266,6 @@ body.fallback #fallback{display:flex}body.fallback #gl{display:none}
 
   <div class="colorPips" id="colorPips"></div>
   <div class="handHint" id="handHint"></div>
-  <div class="actionbar" id="actionbar">
-   <button class="btn" id="drawBtn"></button>
-   <button class="btn ghost" id="shareBtn2"></button>
-   <button class="btn ghost" id="leaveBtn"></button>
-  </div>
  </main>
 </div>
 <div id="sheetRoot"></div><div class="toast" id="toast"></div>
@@ -323,9 +336,8 @@ $('#joinBtn').innerHTML=ic('link')+'Join';
 $('#shareBtn').innerHTML=ic('share')+'Share invite';
 $('#copyBtn').innerHTML=ic('content_copy')+'Copy link';
 $('#startBtn').innerHTML=ic('play_arrow')+'Start game';
-$('#shareBtn2').innerHTML=ic('share')+'Share';
-$('#leaveBtn').innerHTML=ic('exit_to_app')+'Leave';
-$('#drawBtn').innerHTML=ic('layers')+'Draw';
+$('#shareBtn2').innerHTML=ic('share');
+$('#leaveBtn').innerHTML=ic('exit_to_app');
 const nameEl=$('#name');nameEl.value=localStorage.getItem('stash:name')||'';
 nameEl.addEventListener('input',()=>localStorage.setItem('stash:name',nameEl.value));
 $$('.stepbtn').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.step.split(':');const n=+d;
@@ -355,23 +367,23 @@ $('#shareBtn').onclick=doShare;$('#shareBtn2').onclick=doShare;
 $('#codePill').onclick=async()=>{toast(await copyText(shareUrl())?'Link copied':shareUrl());sfx('confirm')};
 $('#copyBtn').onclick=async()=>{toast(await copyText(shareUrl())?'Link copied':shareUrl())};
 $('#startBtn').onclick=()=>{sfx('shuffle');act({type:'start'})};
-$('#drawBtn').onclick=()=>{if(S&&S.drewThisTurn){sfx('button');haptic('tap');act({type:'pass'})}else{sfx('draw');haptic('draw');act({type:'draw'})}};
+window.__drawOrPass=()=>{if(!S||S.phase!=='play'||S.current!==S.you.id){toast('Hold on — not your turn yet');return}if(S.drewThisTurn){sfx('button');haptic('tap');act({type:'pass'})}else{sfx('draw');haptic('draw');act({type:'draw'})}};
 $('#leaveBtn').onclick=async()=>{try{await act({type:'leave'},true)}catch(e){}localStorage.removeItem('stash:session');location.href='/'};
-let actBusy=false;async function act(a,silent){if(actBusy)return;actBusy=true;try{const d=await api('/api/action',{code,token,...a});S=d.state;render()}catch(e){if(!silent)toast(e.message)}finally{actBusy=false}}
+let actBusy=false;async function act(a,silent){if(actBusy)return;actBusy=true;try{const d=await api('/api/action',{code,token,...a});S=d.state;render()}catch(e){if(!silent)toast(/not your turn/i.test(e.message)?'Hold on — not your turn yet':e.message)}finally{actBusy=false}}
 function startPoll(){clearInterval(poll);poll=setInterval(async()=>{if(document.hidden||window.__demo)return;
  try{const d=await api(`/api/state?code=${code}&token=${token}`);if(d.state.version!==lastVer){S=d.state;render()}}catch(e){}},900)}
 function playable(c){if(!S||S.phase!=='play'||!S.you||S.current!==S.you.id)return false;const t=S.top;
  return c.k==='wild'||c.k==='plus4'||c.c===S.activeColor||(c.k==='num'&&t.k==='num'&&c.v===t.v)||(c.k!=='num'&&c.k===t.k)}
 function playIndex(i){const c=S.you.hand[i];if(!c||!playable(c)){sfx('error');haptic('error');return}
- if(c.k==='wild'||c.k==='plus4'){pickColor(col=>{sfx('play');haptic('play');if(sceneApi)sceneApi.playAnim(i);
+ if(c.k==='wild'||c.k==='plus4'){pickColor(col=>{fxPop(c.k==='plus4'?'+4':'WILD',c.k==='plus4'?'#15151c':'conic-gradient(#e5484d 0 25%,#f5b942 0 50%,#3ddc84 0 75%,#4f8cff 0)');sfx('play');haptic('play');if(sceneApi)sceneApi.playAnim(i);
    setTimeout(()=>act({type:'play',index:i,color:col}),sceneApi?560:0)});return}
  sfx('play');haptic('play');if(sceneApi)sceneApi.playAnim(i);
  setTimeout(()=>act({type:'play',index:i}),sceneApi?560:0)}
 function render(){if(!S)return;lastVer=S.version;const me=S.you,cur=S.players.find(p=>p.id===S.current);
  const lobby=S.phase==='lobby',done=S.phase==='done',mine=me&&S.current===me.id&&S.phase==='play';
- if(mine&&!render._wasMine&&prevPhase==='play')haptic('turn');render._wasMine=mine;
+ if(mine&&!render._wasMine&&prevPhase==='play')haptic('turn');render._wasMine=mine;$('#glowMine').classList.toggle('on',!!mine);$('#glowOpp').classList.toggle('on',S.phase==='play'&&!mine);
  $('#lobby').classList.toggle('hidden',!lobby);$('#winBox').classList.toggle('hidden',!done);document.querySelector('.statusWrap').classList.toggle('hidden',lobby||done);
- $('#actionbar').classList.toggle('hidden',lobby||done);$('#opps').classList.toggle('hidden',lobby||done);
+ $('#helpBtn').classList.add('hidden');document.querySelector('.logo').classList.add('hidden');$('#shareBtn2').classList.remove('hidden');$('#leaveBtn').classList.remove('hidden');$('#opps').classList.toggle('hidden',lobby||done);
  $('#shareUrl').textContent=shareUrl();
  if(lobby){$('#status').textContent='Game '+code;$('#status').className='status';
   $('#substatus').textContent='';
@@ -384,18 +396,20 @@ function render(){if(!S)return;lastVer=S.version;const me=S.you,cur=S.players.fi
    <div class="menu"><button class="btn" id="rematchBtn">${ic('refresh')}Play again</button><button class="btn ghost" id="homeBtn">Back home</button></div>`;
   $('#rematchBtn').onclick=()=>act({type:'rematch'});
   $('#homeBtn').onclick=()=>{localStorage.removeItem('stash:session');location.href='/'};
- }else{$('#status').innerHTML=(mine?'Your turn':`${esc(cur?cur.name:'…')} is playing`)+(S.activeColor?`<span class="csep">·</span><span class="cdot" style="background:${COLORS[S.activeColor]}"></span><span class="cname">${S.activeColor} to play</span>`:'');
+ }else{$('#status').innerHTML=(mine?'':`${esc(cur?cur.name:'…')} · `)+(S.activeColor?`<span class="csep">·</span><span class="cdot" style="background:${COLORS[S.activeColor]}"></span><span class="cname">${S.activeColor} to play</span>`:'');
   $('#status').className='status'+(mine?' mine':'');
   $('#substatus').textContent=S.lastMove||'';
-  if(mine&&S.drewThisTurn)$('#substatus').textContent='Play the card you drew, or pass.'}
+  if(mine&&S.drewThisTurn)$('#substatus').textContent='Play the card you drew, or tap the deck to pass.'}
+ if(S.topSeq!==undefined&&render._fxSeq!==undefined&&S.topSeq!==render._fxSeq&&S.phase==='play'&&S.top&&['plus2','plus4','skip','rev','wild'].includes(S.top.k)){
+  const lab={plus2:'+2',plus4:'+4',skip:'⊘',rev:'⇄',wild:'WILD'}[S.top.k];
+  fxPop(lab,S.top.c?COLORS[S.top.c]:'#15151c',S.top.c?COLORS[S.top.c]:'#ffd166')}
+ if(S.topSeq!==undefined)render._fxSeq=S.topSeq;
  const oppSig=S.players.map(p=>p.id+p.count+(p.id===S.current?'*':'')).join('|');
  if(render._oppSig!==oppSig){render._oppSig=oppSig;
  $('#opps').innerHTML=S.players.filter(p=>!me||p.id!==me.id).map(p=>
   `<div class="opp${p.id===S.current&&S.phase==='play'?' turn':''}"><div class="avatar">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</div><div class="meta"><div class="name">${esc(p.name)}</div><div class="count"><b>${p.count}</b> card${p.count===1?'':'s'}${p.count===1?' <span class="one">· one left!</span>':''}</div></div></div>`).join('')}
- const db=$('#drawBtn');db.disabled=!mine;
- db.innerHTML=S.drewThisTurn?ic('skip_next')+'Pass':ic('layers')+'Draw';
- db.classList.toggle('ghost',!!S.drewThisTurn);
- $('#handHint').textContent=S.phase!=='play'||!mine?'':(S.you.hand.some(playable)?'Tap a glowing card to play':(S.drewThisTurn?'Nothing playable — tap Pass':'Nothing playable — tap Draw'));
+ window.__deckGlow=!!mine;
+ $('#handHint').textContent=S.phase!=='play'||!mine?'':(S.you.hand.some(playable)?'Tap a glowing card to play':(S.drewThisTurn?'Nothing playable — tap the deck to pass':'Nothing playable — tap the glowing deck'));
  const cn=$('#colorNow');cn.classList.toggle('hidden',!(S.phase==='play'&&S.activeColor));
  if(S.activeColor)cn.innerHTML=`<i style="background:${COLORS[S.activeColor]}"></i>${S.activeColor} to play`;
  $('#colorPips').innerHTML=(S.phase==='play'&&me)?['red','yellow','green','blue'].map(c=>{
@@ -418,6 +432,15 @@ function renderFallback(){if(!document.body.classList.contains('fallback')||!S)r
  const hand=$('#fbHand');hand.innerHTML='';
  (S.you?S.you.hand:[]).forEach((c,i)=>{const el=domCard(c);const can=playable(c);
   if(S.phase==='play'&&!can)el.classList.add('dim');if(can)el.onclick=()=>playIndex(i);hand.append(el)})}
+function fxPop(label,bg,glow){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const d=document.createElement('div');d.className='fxPop';d.style.setProperty('--fxglow',glow||'#ffd166');
+ d.innerHTML=`<div class="fxCard" style="background:${bg}">${label}</div><div class="fxLab">${label==='⊘'?'Skipped!':label==='⇄'?'Reverse!':label}</div>`;
+ document.body.append(d);setTimeout(()=>d.remove(),1200);
+ const hud=document.querySelector('.hud');hud.classList.remove('shake');void hud.offsetWidth;hud.classList.add('shake');
+ const cols=['#e5484d','#f5b942','#3ddc84','#4f8cff','#ffd166'];
+ for(let i=0;i<26;i++){const b=document.createElement('div');b.className='fxBit';b.style.background=cols[i%5];
+  b.style.left='50%';b.style.top='42%';b.style.setProperty('--dx',(Math.random()*440-220)+'px');b.style.setProperty('--dy',(Math.random()*380-160)+'px');
+  document.body.append(b);setTimeout(()=>b.remove(),1050)}}
 function sheet(html){$('#sheetRoot').innerHTML=`<div class="scrim"><div class="sheet">${html}</div></div>`;
  $('.scrim').onclick=e=>{if(e.target.classList.contains('scrim'))closeSheet()}}
 function closeSheet(){$('#sheetRoot').innerHTML=''}
@@ -433,7 +456,7 @@ $('#helpBtn').onclick=()=>sheet(`<h2>How to play</h2>
 <button class="btn" onclick="document.querySelector('#sheetRoot').innerHTML=''">Got it</button>`);
 $('#cancelBtn').innerHTML=ic('exit_to_app')+'Cancel table';
 $('#cancelBtn').onclick=()=>$('#leaveBtn').click();
-if(!document.documentElement.requestFullscreen)$('#fsBtn').style.display='none';
+if(!document.fullscreenEnabled||!document.documentElement.requestFullscreen||/iPhone|iPod/.test(navigator.userAgent))$('#fsBtn').style.display='none';
 $('#fsBtn').onclick=()=>{const el=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast('Fullscreen is not available here'));else toast('Fullscreen is not available here')};
 // demo states for screenshot screening: ?demo=home|lobby|yourturn|opp|color|help|win|join|error|deal|play|flip
 function demoState(kind){window.__demo=kind;const fz=new URLSearchParams(location.search).get('freeze');if(fz!==null)window.__freeze=parseFloat(fz);code='K7QX2';token='demo';
@@ -448,7 +471,7 @@ function demoState(kind){window.__demo=kind;const fz=new URLSearchParams(locatio
  if(kind==='hand10'||kind==='hand15'){const extra=[{c:'red',k:'num',v:1},{c:'red',k:'num',v:9},{c:'yellow',k:'skip'},{c:'green',k:'num',v:4},{c:'green',k:'num',v:8},{c:'blue',k:'plus2'},{c:'blue',k:'num',v:2},{c:null,k:'plus4'}];
   const h=kind==='hand10'?hand.concat(extra.slice(0,3)):hand.concat(extra);
   S={...base,you:{id:'me',name:'Aadhi',hand:h},players:base.players.map(p=>p.id==='me'?{...p,count:h.length}:p)};render();return}
- if(kind==='og'){S=base;render();document.querySelectorAll('.topbar,.statusWrap,.actionbar,.handHint,.colorPips,.opps').forEach(e=>e.style.display='none');return}
+ if(kind==='og'){S=base;render();document.querySelectorAll('.topbar,.statusWrap,.handHint,.colorPips,.opps').forEach(e=>e.style.display='none');return}
  if(kind==='wildblue'){S={...base,top:{c:null,k:'wild'},activeColor:'blue',lastMove:'Mia played wild — blue chosen.'};render();return}
  if(kind==='noplay'){const h=[{c:'blue',k:'num',v:2},{c:'green',k:'num',v:8},{c:'yellow',k:'num',v:1}];S={...base,you:{id:'me',name:'Aadhi',hand:h},players:base.players.map(p=>p.id==='me'?{...p,count:3}:p)};render();return}
  if(kind==='drew'){S={...base,drewThisTurn:true,lastMove:'You drew a card.'};render();return}
@@ -715,7 +738,7 @@ const haloTex=(()=>{const c=document.createElement('canvas');c.width=c.height=25
  const g=x.createRadialGradient(128,128,10,128,128,128);g.addColorStop(0,'rgba(255,190,64,.85)');g.addColorStop(.55,'rgba(255,160,30,.32)');g.addColorStop(1,'rgba(255,160,30,0)');
  x.fillStyle=g;x.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);return t})();
 const paperBump=toTex(fibreH,false,2,3);
-const coreMat=new THREE.MeshStandardMaterial({color:0xf3ead8,roughness:.82,bumpMap:paperBump,bumpScale:.6,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+const coreMat=new THREE.MeshStandardMaterial({color:0xf3ead8,roughness:.82,bumpMap:paperBump,bumpScale:.6,envMapIntensity:.35,});
 const cardPool=new Map();
 function poolKey(c){return c?`${c.c}|${c.k}|${c.v}`:'back'}
 function releaseCard(m){if(!m||m.userData.pooled)return;m.userData.pooled=true;m.userData.flying=false;m.userData.played=false;
@@ -724,8 +747,8 @@ function releaseCard(m){if(!m||m.userData.pooled)return;m.userData.pooled=true;m
 function makeCard(c){const pooled=(cardPool.get(poolKey(c))||[]).pop();
  if(pooled){pooled.userData.pooled=false;pooled.visible=true;return pooled}
  const grp=new THREE.Group();
- const frontMat=new THREE.MeshPhysicalMaterial({map:c?cardTexture(c):backTex,roughness:.42,bumpMap:paperBump,bumpScale:.35,clearcoat:.38,clearcoatRoughness:.32,envMapIntensity:.65,transparent:false,alphaTest:.45,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
- const backMat=new THREE.MeshPhysicalMaterial({map:backTex,roughness:.44,bumpMap:paperBump,bumpScale:.35,clearcoat:.38,clearcoatRoughness:.32,envMapIntensity:.65,transparent:false,alphaTest:.45,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ const frontMat=new THREE.MeshPhysicalMaterial({map:c?cardTexture(c):backTex,roughness:.42,bumpMap:paperBump,bumpScale:.35,clearcoat:.38,clearcoatRoughness:.32,envMapIntensity:.65,transparent:false,alphaTest:.45,depthWrite:true});
+ const backMat=new THREE.MeshPhysicalMaterial({map:backTex,roughness:.44,bumpMap:paperBump,bumpScale:.35,clearcoat:.38,clearcoatRoughness:.32,envMapIntensity:.65,transparent:false,alphaTest:.45,depthWrite:true});
  const front=new THREE.Mesh(geo,frontMat);front.position.z=.038;
  const back=new THREE.Mesh(geo,backMat);back.position.z=-.038;back.rotation.y=Math.PI;
  const core=new THREE.Mesh(coreGeo,coreMat);core.position.z=-.014;core.castShadow=true;
@@ -777,22 +800,22 @@ function sync(S,ctx){mode=S.phase==='lobby'?'lobby':S.phase==='done'?'win':'game
  handMeshes=[];oppMeshes=[];
  // deck stack
  if(!deckMesh){deckMesh=new THREE.Group();
-  for(let i=0;i<6;i++){const b=makeBack();b.rotation.x=-Math.PI/2;b.rotation.z=(i%3-1)*.018;b.position.set((i%2?1:-1)*.008,i*.034,(i%3-1)*.008);b.traverse(o=>o.renderOrder=4+i);deckMesh.add(b)}
+  for(let i=0;i<6;i++){const b=makeBack();b.rotation.x=-Math.PI/2;b.rotation.z=(i%3-1)*.018;b.position.set((i%2?1:-1)*.008,i*.07,(i%3-1)*.008);b.traverse(o=>o.renderOrder=4+i);deckMesh.add(b)}
   deckMesh.position.set(-1.18,.06,-.52);deckMesh.scale.setScalar(.88);deckMesh.userData.deck=true}
  gameG.add(deckMesh);contactBlob(-1.1,-.44,1.8,1.45,gameG);contactBlob(1.26,-.44,1.8,1.45,gameG);
  const baseMat=new THREE.MeshBasicMaterial({color:0xffb224,transparent:true,opacity:.16,depthWrite:false});
  [[-1.18,-.52],[1.18,-.52]].forEach(([bx,bz],bi)=>{const base=new THREE.Mesh(new THREE.CircleGeometry(.92,44),
   bi?new THREE.MeshBasicMaterial({color:0xe5484d,transparent:true,opacity:.20,depthWrite:false}):baseMat);
-  base.rotation.x=-Math.PI/2;base.position.set(bx,.012,bz);base.scale.y=.82;gameG.add(base);if(bi)gameG.userData.discardGlow=base});
+  base.rotation.x=-Math.PI/2;base.position.set(bx,.012,bz);base.scale.y=.82;gameG.add(base);if(bi)gameG.userData.discardGlow=base;else gameG.userData.deckGlow=base});
  if(S.top){const topKey=`${S.top.c}-${S.top.k}-${S.top.v}`;
   const pp0=pilePos(discardSeq);
   const newTop=S.topSeq!==undefined?S.topSeq!==lastTopSeq:(!discardStack.length||discardStack[discardStack.length-1].userData.key!==topKey);
   if(newTop){lastTopSeq=S.topSeq;
-   if(!discardStack.length){for(let u=0;u<2;u++){const under=makeCard(S.top);const pp=pilePos(discardSeq++);pp.y=.04+discardStack.length*.048;
+   if(!discardStack.length){for(let u=0;u<2;u++){const under=makeCard(S.top);const pp=pilePos(discardSeq++);pp.y=.04+discardStack.length*.076;
      under.position.set(pp.x,pp.y,pp.z);under.rotation.set(-Math.PI/2,0,pp.rz);under.scale.setScalar(.88);
      under.userData.key='under';under.traverse(o=>o.renderOrder=5+u);gameG.add(under);discardStack.push(under)}}
    discardMesh=makeCard(S.top);discardMesh.userData.key=topKey;
-   const pp=pendingPile||pilePos(discardSeq);discardSeq++;pendingPile=null;pp.y=.04+Math.min(discardStack.length,12)*.048;discardMesh.scale.setScalar(.88);
+   const pp=pendingPile||pilePos(discardSeq);discardSeq++;pendingPile=null;pp.y=.04+Math.min(discardStack.length,12)*.076;discardMesh.scale.setScalar(.88);
    discardMesh.traverse(o=>o.renderOrder=8+discardStack.length);
    gameG.add(discardMesh);discardStack.push(discardMesh);
    while(discardStack.length>12){const old=discardStack.shift();gameG.remove(old);releaseCard(old)}
@@ -882,7 +905,7 @@ function handDelay(S){return ((S.you&&S.you.hand.length)||7)*105+120}
 function pilePos(n){const a=Math.sin(n*127.1)*.5,b=Math.cos(n*311.7)*.5;
  return{x:1.18+a*.16,y:.04,z:-.52+b*.13,rz:-.14+a*.55}}
 function playAnim(i){const m=handMeshes.find(x=>x.userData.index===i)||handMeshes[i];if(!m)return;m.userData.flying=true;m.userData.played=true;m.renderOrder=90;m.traverse(o=>o.renderOrder=90);
- pendingPile=pilePos(discardSeq);pendingPile.y=.04+Math.min(discardStack.length,12)*.048;
+ pendingPile=pilePos(discardSeq);pendingPile.y=.04+Math.min(discardStack.length,12)*.076;
  tween(m,{p:new THREE.Vector3(pendingPile.x,pendingPile.y,pendingPile.z),r:new THREE.Euler(-Math.PI/2,0,pendingPile.rz),s:.88},540,0,1.15,0)}
 // picking
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let downAt=0,downXY=null;
@@ -896,12 +919,12 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const dir=e.key==='ArrowRight'?1:-1;
   let n=handMeshes.length;if(!n)return;hoverIdx=((hoverIdx+dir)%n+n)%n;e.preventDefault()}
  else if((e.key==='Enter'||e.key===' ')&&hoverIdx>=0&&handMeshes[hoverIdx]){window.__stash.playIndex(handMeshes[hoverIdx].userData.index);e.preventDefault()}
- else if(e.key==='d'||e.key==='D')document.getElementById('drawBtn').click()});
+ else if(e.key==='d'||e.key==='D')window.__drawOrPass&&window.__drawOrPass()});
 canvas.addEventListener('pointerdown',e=>{downAt=performance.now();downXY=[e.clientX,e.clientY]});
 canvas.addEventListener('pointerup',e=>{if(!downXY)return;
  const moved=Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1]);downXY=null;
  if(moved>14||performance.now()-downAt>600)return;const o=pick(e);if(!o)return;
- if(o.userData.deck){document.getElementById('drawBtn').click();return}
+ if(o.userData.deck){window.__drawOrPass&&window.__drawOrPass();return}
  if(o.userData.index!==undefined)window.__stash.playIndex(o.userData.index)});
 // loop
 let last=performance.now(),fpsEMA=60,lowQ=false;
@@ -915,6 +938,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(hero.visible)heroCards.forEach((m,i)=>{const h=m.userData.home;
   m.position.y=h.y+Math.sin(t*1.25+i*.8)*.09;m.rotation.set(Math.sin(t*.8+i)*.05,h.ry+Math.sin(t*.6+i)*.07,h.rz)});
  dust.rotation.y=t*.012;
+ if(gameG.userData.deckGlow){const on=window.__deckGlow&&mode==='game';gameG.userData.deckGlow.material.opacity=on?.42+Math.sin(t*4.2)*.22:.14;const sc=on?1+Math.sin(t*4.2)*.07:1;gameG.userData.deckGlow.scale.set(sc,sc*.82,1)}
+ if(deckMesh&&window.__deckGlow&&mode==='game'&&!tweenSet.has(deckMesh))deckMesh.position.y=.06+Math.max(0,Math.sin(t*4.2))*.035;
  // tweens
  for(let i=tweens.length-1;i>=0;i--){const tw=tweens[i];let p=window.__freeze!==undefined?window.__freeze:(now-tw.t0-tw.delay)/tw.dur;
   if(p<0)continue;p=Math.min(1,p);const e=easeIO(p);
