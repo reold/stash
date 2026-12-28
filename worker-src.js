@@ -63,7 +63,7 @@ export class Room {
     g.activeColor=(card.k==='wild'||card.k==='plus4')?color:card.c;
     g.lastMove=`${p.name} played ${label(card)}${(card.k==='wild'||card.k==='plus4')?' and picked '+color:''}.`;
     if(!p.hand.length){ g.phase='done'; g.winner=p.id; g.lastMove=`${p.name} emptied their hand.`; return; }
-    if(card.k==='rev'){ g.direction*=-1; g.current=g.players.length===2?p.id:this.nextId(g,1); if(g.players.length===2)g.current=this.nextId(g,1); }
+    if(card.k==='rev'){ g.direction*=-1; g.current=g.players.length===2?p.id:this.nextId(g,1); }
     else if(card.k==='skip'){ g.current=this.nextId(g,2); }
     else if(card.k==='plus2'||card.k==='plus4'){
       const victim=g.players.find(x=>x.id===this.nextId(g,1));
@@ -110,7 +110,6 @@ export class Room {
       if(url.pathname==='/join'){
         const name=String(body.name||'Player').slice(0,16);
         const existing=g.players.find(p=>p.name.toLowerCase()===name.toLowerCase()&&!p.bot);
-        if(existing&&g.phase!=='lobby')return json({code:g.code,token:existing.token,state:this.view(g,existing.token)});
         if(g.phase!=='lobby')throw new Error('That game has already started.');
         if(g.players.length>=g.maxPlayers)throw new Error('That game is full.');
         if(existing)throw new Error('That name is taken in this game.');
@@ -129,7 +128,7 @@ export class Room {
       if(url.pathname==='/action'){
         if(!me)throw new Error('You are not in this game.');
         const t=body.type;
-        if(t==='start'){ if(me.id!==g.host)throw new Error('Only the host can start.'); if(g.players.length<2)throw new Error('Wait for at least one more player.'); this.start(g); }
+        if(t==='start'){ if(g.phase!=='lobby')throw new Error('That game has already started.'); if(me.id!==g.host)throw new Error('Only the host can start.'); if(g.players.length<2)throw new Error('Wait for at least one more player.'); this.start(g); }
         else if(t==='rematch'){ if(g.phase!=='done')throw new Error('Finish this game first.'); this.start(g); }
         else if(t==='leave'){
           if(g.phase==='lobby'){ g.players=g.players.filter(p=>p.id!==me.id); if(g.host===me.id&&g.players[0])g.host=g.players[0].id; }
@@ -185,6 +184,6 @@ export default {
     const m=url.pathname.match(/^\/g\/([A-Za-z0-9]+)/);
     if(m)html=html.replace('Stash — join my game',`Stash — join game ${m[1].toUpperCase()}`)
                  .replace('https://stash.reold.top/',`https://stash.reold.top/g/${m[1].toUpperCase()}`);
-    return new Response(html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=300'}});
+    return new Response(html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}});
   }
 };
