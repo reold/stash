@@ -19,8 +19,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input{
 .hud{position:fixed;inset:0;z-index:5;pointer-events:none}
 .hud button,.hud input,.hud .panel{pointer-events:auto}
 .topbar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px}
-.logo{font-size:30px;font-weight:950;letter-spacing:-.04em;text-shadow:0 3px 18px rgba(0,0,0,.6)}
+.logo{display:flex;align-items:center;gap:9px;font-size:30px;font-weight:950;letter-spacing:-.04em;text-shadow:0 3px 18px rgba(0,0,0,.6)}
 .logo span{color:var(--gold)}
+.logoBadge{width:42px;height:42px;border-radius:13px;background:linear-gradient(180deg,#ffc94d,var(--gold) 60%,var(--gold2));display:grid;place-items:center;box-shadow:0 4px 0 #9a5600,0 12px 26px rgba(0,0,0,.45);flex:none}
+.logoBadge svg{width:28px;height:28px;fill:#613583}
 .codepill{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:999px;padding:10px 16px;font-weight:900;letter-spacing:.12em}
 .spacer{flex:1}
 .iconbtn{width:54px;height:54px;border-radius:18px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -134,7 +136,7 @@ body.fallback #fallback{display:flex}body.fallback #gl{display:none}
 
 <div class="hud">
  <div class="topbar">
-  <div class="logo">Stash<span>.</span></div>
+  <div class="logo"><span class="logoBadge" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g transform="matrix(-1 0 0 -1 24 24)"><path d="M17,4a2,2,0,0,0-2-2H4A2,2,0,0,0,2,4V20a2,2,0,0,0,2,2H15a2,2,0,0,0,2-2ZM5.5,7a1,1,0,1,1,1-1A1,1,0,0,1,5.5,7Zm4,7c-1,1-3,2-3-1s3-4,3-4,3,1,3,4S10.5,15,9.5,14Zm4,5a1,1,0,1,1,1-1A1,1,0,0,1,13.5,19Z"/><path d="M20,3H19V20a2,2,0,0,1-2,2h3a2,2,0,0,0,2-2V5A2,2,0,0,0,20,3Z"/></g></svg></span>Stash<span>.</span></div>
   <div class="codepill hidden" id="codePill"></div>
   <div class="spacer"></div>
   <button class="iconbtn" id="helpBtn" aria-label="How to play"></button>
@@ -249,7 +251,7 @@ $('#startBtn').onclick=()=>act({type:'start'});
 $('#passBtn').onclick=()=>act({type:'pass'});
 $('#drawBtn').onclick=()=>act({type:'draw'});
 $('#leaveBtn').onclick=async()=>{try{await act({type:'leave'},true)}catch(e){}localStorage.removeItem('stash:session');location.href='/'};
-async function act(a,silent){try{const d=await api('/api/action',{code,token,...a});S=d.state;render()}catch(e){if(!silent)toast(e.message)}}
+let actBusy=false;async function act(a,silent){if(actBusy)return;actBusy=true;try{const d=await api('/api/action',{code,token,...a});S=d.state;render()}catch(e){if(!silent)toast(e.message)}finally{actBusy=false}}
 function startPoll(){clearInterval(poll);poll=setInterval(async()=>{if(document.hidden||window.__demo)return;
  try{const d=await api(`/api/state?code=${code}&token=${token}`);if(d.state.version!==lastVer){S=d.state;render()}}catch(e){}},900)}
 function playable(c){if(!S||S.phase!=='play'||!S.you||S.current!==S.you.id)return false;const t=S.top;
@@ -313,7 +315,7 @@ $('#helpBtn').onclick=()=>sheet(`<h2>How to play</h2>
 <li><b>Wild</b> — play on anything and pick the next colour.</li></ul>
 <p>Share the game link and friends land straight in your lobby.</p>
 <button class="btn" onclick="document.querySelector('#sheetRoot').innerHTML=''">Got it</button>`);
-$('#fsBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>toast('Fullscreen is not available here'))};
+$('#fsBtn').onclick=()=>{const el=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast('Fullscreen is not available here'));else toast('Fullscreen is not available here')};
 // demo states for screenshot screening: ?demo=home|lobby|yourturn|opp|color|help|win|join|error|deal|play|flip
 function demoState(kind){window.__demo=kind;code='K7QX2';token='demo';
  const hand=[{c:'red',k:'num',v:7},{c:'blue',k:'rev'},{c:'green',k:'skip'},{c:'yellow',k:'plus2'},{c:null,k:'wild'},{c:'red',k:'num',v:3},{c:'blue',k:'num',v:9}];
@@ -389,7 +391,7 @@ floor.rotation.x=-Math.PI/2;floor.position.y=-.48;floor.receiveShadow=true;scene
 const chipCols=[0xe5484d,0x3e8ef7,0xffb224,0x30a46c,0xf7f3e8];
 for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2,r=3.9+Math.random()*1.15;
  const chip=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.055,28),new THREE.MeshStandardMaterial({color:chipCols[i%5],roughness:.35}));
- chip.position.set(Math.cos(a)*r,.03+Math.floor(i/9)*.06,Math.sin(a)*r*.78);chip.castShadow=true;scene.add(chip)}
+ const cz=Math.sin(a)*r*.78;chip.position.set(Math.cos(a)*r,.03+Math.floor(i/9)*.06,cz>1.6?1.6:cz);chip.castShadow=true;scene.add(chip)}
 const dustGeo=new THREE.BufferGeometry();const dustPos=new Float32Array(360*3);
 for(let i=0;i<360;i++){dustPos[i*3]=(Math.random()-.5)*14;dustPos[i*3+1]=Math.random()*5;dustPos[i*3+2]=(Math.random()-.5)*10}
 dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
@@ -467,8 +469,9 @@ function layout(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);
  const a=w/h;camera.position.set(0,a<.75?9.4:7.4,a<.75?11.6:9.2);camera.lookAt(0,.1,-.5);camera.updateProjectionMatrix();
  hero.position.x=a>1.25?2.1:0;hero.position.y=a<.75?.55:0;hero.scale.setScalar(a<.75?.82:1)}
 addEventListener('resize',layout);layout();
-function handTarget(i,n){const a=innerWidth/innerHeight,spread=a<.75?.5:.78,mid=(n-1)/2,d=i-mid;
- return{x:d*spread*(n>9?.72:1),y:.8-Math.abs(d)*.055,z:2.72-Math.abs(d)*.07,rx:-.34,rz:d*-.075,ry:d*-.06,s:a<.75?.8:1}}
+function handTarget(i,n){const a=innerWidth/innerHeight,mob=a<.75,spread=mob?.5:.78,mid=(n-1)/2,d=i-mid;
+ // raised + pulled toward camera so card bottoms clear the table rail (was clipped by it)
+ return{x:d*spread*(n>9?.72:1),y:(mob?1.26:1.18)-Math.abs(d)*.04,z:3.02-Math.abs(d)*.06,rx:-.3,rz:d*-.075,ry:d*-.06,s:mob?.78:.94}}
 function sync(S,ctx){mode=S.phase==='lobby'?'lobby':S.phase==='done'?'win':'game';
  hero.visible=false;ring.visible=mode==='game';
  clearGroup(gameG);handMeshes=[];oppMeshes=[];
