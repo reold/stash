@@ -724,6 +724,9 @@ let voiceWs=null,voiceWsOk=false,voiceWsRetry=0,voiceWsTimer=null,voicePollTimer
 let voiceLastSeq=0,voiceMembersSeq=-1,voiceIce=null,voiceRelay=false;
 let voiceAnalyser=null,voiceSpeakTimer=null,voiceWatchTimer=null;
 let voiceSeenOthers=new Set(),voiceDockSig='',voiceBtnSig='',voiceTapHear=false;
+let voiceDockOpen=false,voiceDockTimer=null,voiceConnType={};
+function voiceShowDock(ms=4500){voiceDockOpen=true;clearTimeout(voiceDockTimer);voiceDockTimer=setTimeout(()=>{voiceDockOpen=false;voiceDockSig='';voiceRenderDock()},ms);voiceDockSig='';voiceRenderDock()}
+async function voiceProbeConn(){for(const[id,peer]of voicePeers){try{const st=await peer.pc.getStats();let pair=null;st.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)pair=st.get(r.selectedCandidatePairId)});if(!pair)st.forEach(r=>{if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded')pair=r});if(pair){const lc=st.get(pair.localCandidateId),rc=st.get(pair.remoteCandidateId);const t=(lc&&lc.candidateType==='relay')||(rc&&rc.candidateType==='relay')?'relay':'direct';if(voiceConnType[id]!==t){voiceConnType[id]=t;voiceDockSig='';voiceRenderDock()}}}catch(e){}}}
 const voiceMyId=()=>S&&S.you?S.you.id:null;
 const voiceOthersIn=()=>(S&&S.voice?S.voice:[]).filter(m=>m.id!==voiceMyId());
 function voiceSupported(){return typeof RTCPeerConnection!=='undefined'}
@@ -770,7 +773,7 @@ function voiceDockMembers(){
 function voiceRenderDock(){
   const dock=$('#voiceDock');if(!dock)return;
   const demo=!!window.__demo;
-  if(!voiceOn&&!demo){dock.classList.add('hidden');voiceDockSig='';return}
+  if((!voiceOn&&!demo)||(!voiceDockOpen&&!demo)){dock.classList.add('hidden');voiceDockSig='';return}
   const me=voiceMyId(),members=voiceDockMembers();
   const rows=members.slice().sort((a,b)=>(a.id===me?-1:b.id===me?1:0));
   const peerState=id=>{const p=voicePeers.get(id);
@@ -781,9 +784,11 @@ function voiceRenderDock(){
     voiceListenOnly?'Listening only — tap your name to try the mic again':
     rows.length<2?'You are in voice. Friends can tap the mic to join.':
     rows.some(m=>m.id!==me&&peerState(m.id)==='retrying')?'Connection is struggling — still trying…':
-    rows.some(m=>m.id!==me&&peerState(m.id)!=='connected')?'Connecting…':'';
+    rows.some(m=>m.id!==me&&peerState(m.id)!=='connected')?'Connecting…':
+    rows.filter(m=>m.id!==me).map(m=>voiceConnType[m.id]==='relay'?'Relay (TURN)':voiceConnType[m.id]==='direct'?'Direct':'').filter(Boolean).join(' · ');
+  if(rows.some(m=>m.id!==me&&peerState(m.id)==='connected'))voiceProbeConn();
   const sig=JSON.stringify([rows.map(m=>[m.id,m.muted,m.id===me?voiceMuted:null,
-    m.id!==me?peerState(m.id):'']),status,voiceTapHear,voiceListenOnly]);
+    m.id!==me?peerState(m.id):'']),status,voiceTapHear,voiceListenOnly,voiceConnType]);
   if(sig===voiceDockSig)return;voiceDockSig=sig;
   dock.classList.remove('hidden');
   dock.innerHTML=rows.map(m=>{
@@ -798,7 +803,7 @@ function voiceRenderDock(){
   (voiceTapHear?`<button class="voiceHear" id="voiceHearBtn">Tap to hear everyone</button>`:'')+
   (status?`<div class="voiceStatus">${esc(status)}</div>`:'')+
   `<button class="voiceRow hangup" id="voiceHangup" aria-label="Leave voice chat">${ic('call_end')}<span class="voiceNm">Leave voice</span></button>`;
-  const meBtn=$('#voiceMeBtn');if(meBtn)meBtn.onclick=()=>voiceToggleMute();
+  const meBtn=$('#voiceMeBtn');if(meBtn)meBtn.onclick=()=>{voiceToggleMute();voiceShowDock()};
   const hang=$('#voiceHangup');if(hang)hang.onclick=()=>voiceLeave(true);
   const hear=$('#voiceHearBtn');if(hear)hear.onclick=()=>voicePlayAll(true);
   if(demo){const av=dock.querySelector('.voiceAv[data-pid="c"]');
@@ -1168,7 +1173,7 @@ async function voiceJoin(){
   haptic('confirm');
   if(!store.get('stash:voiceSeen')){store.set('stash:voiceSeen','1');
     if(!voiceListenOnly)toast('You are in voice — tap the mic to mute, Leave voice to hang up')}
-  voiceBtnSig='';voiceDockSig='';voiceOnRender();
+  voiceBtnSig='';voiceDockSig='';voiceOnRender();voiceShowDock(6000);
 }
 function voiceLeave(send=true){
   const wasOn=voiceOn;
@@ -1178,7 +1183,7 @@ function voiceLeave(send=true){
     try{fetch('/api/voice',{method:'POST',headers:{'content-type':'application/json'},
       body,keepalive:true}).catch(()=>{})}catch(e){}
   }
-  voiceOn=false;voiceJoining=false;voiceMuted=false;voiceListenOnly=false;
+  voiceOn=false;voiceJoining=false;voiceDockOpen=false;clearTimeout(voiceDockTimer);voiceConnType={};voiceMuted=false;voiceListenOnly=false;
   clearTimeout(voiceWsTimer);clearTimeout(voicePollTimer);
   clearInterval(voiceSpeakTimer);clearInterval(voiceWatchTimer);
   if(voiceWs){try{voiceWs.onclose=null;voiceWs.close()}catch(e){}voiceWs=null}
@@ -1208,7 +1213,7 @@ async function voiceToggleMute(){
   haptic('tap');
   voiceBtnSig='';voiceDockSig='';voiceOnRender();
 }
-$('#voiceBtn').onclick=()=>voiceToggleMute();
+$('#voiceBtn').onclick=()=>{if(voiceOn&&!voiceDockOpen){voiceShowDock();return}voiceToggleMute();if(voiceOn)voiceShowDock()};
 addEventListener('online',()=>{if(voiceOn){voicePollNow();voiceConnectWs();
   for(const p of voicePeers.values())
     if(p.pc.connectionState!=='connected')voiceScheduleRestart(p,0)}});

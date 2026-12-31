@@ -159,13 +159,15 @@ export class Room {
             encodeURIComponent(env.TURN_KEY_ID)+'/credentials/generate-ice-servers',
             {method:'POST',headers:{Authorization:'Bearer '+env.TURN_KEY_SECRET,
              'content-type':'application/json','user-agent':'Mozilla/5.0 (compatible; StashVoice/1.0)'},body:JSON.stringify({ttl:86400})});
-          if(r.ok){ const d=await r.json(); const is=d.iceServers||d;
-            const urls=(Array.isArray(is.urls)?is.urls:[is.urls]).filter(u=>u&&!u.includes(':53'));
-            if(urls.length&&is.username&&is.credential){
-              this._turn={exp:Date.now()+12*3600e3,
-                server:{urls,username:is.username,credential:is.credential}};
-              servers.push(this._turn.server);
-            } }
+          if(r.ok){ const d=await r.json();
+            const list=Array.isArray(d.iceServers)?d.iceServers:[d.iceServers||d];
+            for(const is of list){ if(!is)continue;
+              const urls=(Array.isArray(is.urls)?is.urls:[is.urls]).filter(u=>u&&!u.includes(':53'));
+              if(urls.length&&is.username&&is.credential){
+                this._turn={exp:Date.now()+12*3600e3,
+                  server:{urls,username:is.username,credential:is.credential}};
+                servers.push(this._turn.server); break;
+              } } }
         }catch(e){}
       }
     }
