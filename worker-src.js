@@ -1,8 +1,8 @@
 // Stash — Cloudflare Worker + Durable Object room server.
 // HTML is injected at build time (build.py replaces __HTML__).
 const HTML = __HTML__;
-const THREE_JS = __THREE__;
-const OG_B64 = __OG__;
+const ASSETS = __ASSETS__;
+const BINASSETS = __BINASSETS__;
 const VER = '__VER__';
 const COLORS = ['red','green','blue','yellow'];
 const json = (o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json','cache-control':'no-store'}});
@@ -25,17 +25,165 @@ const playable=(card,top,active)=> card.k==='wild'||card.k==='plus4'||card.c===a
 const label=c=> c.k==='num'?`${c.c} ${c.v}`:c.k==='plus2'?`${c.c} +2`:c.k==='plus4'?'+4':c.k==='wild'?'wild':`${c.c} ${c.k==='rev'?'reverse':'skip'}`;
 
 export class Room {
-  constructor(state){ this.state=state; }
+  constructor(state,env){ this.state=state; this.env=env||{}; }
   async load(){ return await this.state.storage.get('g'); }
   async save(g){ g.version=(g.version||0)+1; g.updated=Date.now(); await this.state.storage.put('g',g); }
-  view(g,token){
+
+  // ---- Voice chat signaling ----
+  // WebRTC mesh (<=4 players) with signaling relayed through this room.
+  // Two transports, same protocol: a WebSocket for low latency, and a
+  // polling mailbox (stored queues) that delivers anything the socket
+  // missed. Every relayed message gets a room-wide seq so clients can
+  // dedupe across transports. Members list is the source of truth;
+  // clients reconcile peer connections against it, so a lost join/leave
+  // event self-heals on the next sync. Voice state lives under its own
+  // storage key and never bumps the game version.
+  async voiceState(){
+    if(!this._v)this._v=(async()=>{
+      const v=await this.state.storage.get('voice');
+      return (v&&v.members&&v.queues)?v:{seq:0,members:{},queues:{}};
+    })();
+    return this._v;
+  }
+  saveVoice(v){
+    this._vp=(this._vp||Promise.resolve()).then(()=>this.state.storage.put('voice',v)).catch(()=>{});
+    return this._vp;
+  }
+  voiceList(v,g){
+    return Object.keys(v.members)
+      .map(pid=>{const p=g.players.find(x=>x.id===pid&&!x.bot);if(!p)return null;
+        return {id:pid,name:p.name,muted:!!v.members[pid].muted,epoch:v.members[pid].epoch};})
+      .filter(Boolean);
+  }
+  voiceSig(v){ return Object.keys(v.members).sort().map(pid=>pid+':'+(v.members[pid].muted?1:0)+':'+v.members[pid].epoch).join(','); }
+  voiceDeliver(v,to,msg){
+    msg.seq=++v.seq; msg.ts=Date.now();
+    try{ for(const ws of this.state.getWebSockets()){
+      try{ const a=ws.deserializeAttachment();
+        if(a&&a.pid===to){ ws.send(JSON.stringify(msg)); } }catch(e){}
+    } }catch(e){}
+    // Always queue as well: a half-open socket can swallow a send, and
+    // the mailbox poll is the guarantee. Clients dedupe by seq and ack
+    // by sending since=<last seq>, which trims the queue.
+    const q=v.queues[to]||(v.queues[to]=[]);
+    q.push(msg);
+    const cut=Date.now()-45000;
+    while(q.length&&(q.length>120||q[0].ts<cut))q.shift();
+  }
+  voiceBroadcast(v,g,msg,except){
+    for(const pid of Object.keys(v.members)) if(pid!==except) this.voiceDeliver(v,pid,{...msg});
+  }
+  // Drop members whose heartbeat stopped (tab closed, phone died).
+  // A live socket counts as presence even between heartbeats.
+  voicePrune(v,g){
+    const now=Date.now(); let changed=false;
+    const live=new Set();
+    try{ for(const ws of this.state.getWebSockets()){
+      try{ const a=ws.deserializeAttachment(); if(a)live.add(a.pid); }catch(e){}
+    } }catch(e){}
+    for(const pid of Object.keys(v.members)){
+      const inGame=g.players.some(p=>p.id===pid&&!p.bot);
+      if(!inGame||(!live.has(pid)&&now-(v.members[pid].seen||0)>25000)){
+        delete v.members[pid]; delete v.queues[pid]; changed=true;
+        this.voiceBroadcast(v,g,{kind:'peer-left',from:pid},pid);
+      }
+    }
+    if(changed)this.voiceBroadcast(v,g,{kind:'members',members:this.voiceList(v,g)},null);
+    return changed;
+  }
+  async handleVoice(g,me,body){
+    const v=await this.voiceState();
+    const now=Date.now(), epoch=String(body.epoch||'').slice(0,40);
+    const pruned=this.voicePrune(v,g);
+    let dirty=pruned;
+    const action=body.action||'poll';
+    if(action==='join'){
+      const prev=v.members[me.id];
+      if(!prev||prev.epoch!==epoch){ v.queues[me.id]=[]; }
+      v.members[me.id]={muted:!!body.muted,epoch,seen:now};
+      dirty=true;
+      this.voiceBroadcast(v,g,{kind:'members',members:this.voiceList(v,g)},me.id);
+    }else if(action==='leave'){
+      if(v.members[me.id]&&(!epoch||v.members[me.id].epoch===epoch)){
+        delete v.members[me.id]; delete v.queues[me.id]; dirty=true;
+        this.voiceBroadcast(v,g,{kind:'peer-left',from:me.id},me.id);
+        this.voiceBroadcast(v,g,{kind:'members',members:this.voiceList(v,g)},me.id);
+      }
+    }else if(action==='muted'){
+      const m=v.members[me.id];
+      if(m&&m.epoch===epoch){ m.muted=!!body.muted; m.seen=now; dirty=true;
+        this.voiceBroadcast(v,g,{kind:'members',members:this.voiceList(v,g)},me.id); }
+    }else if(action==='signal'){
+      const m=v.members[me.id];
+      const to=String(body.to||''), kind=String(body.kind||'');
+      const target=g.players.find(p=>p.id===to&&!p.bot);
+      if(m&&m.epoch===epoch&&target&&v.members[to]&&
+         ['offer','answer','ice','hello','bye'].includes(kind)){
+        m.seen=now;
+        const data=body.data===undefined?null:body.data;
+        if(JSON.stringify(data).length<=65536){
+          this.voiceDeliver(v,to,{kind,from:me.id,epoch,data});
+          dirty=true;
+        }
+      }
+    }else{ // poll / ping heartbeat
+      const m=v.members[me.id];
+      if(m&&(!epoch||m.epoch===epoch))m.seen=now;
+    }
+    // Drain my mailbox: everything after the client's acked seq.
+    const since=+body.since||0;
+    const q=v.queues[me.id]||[];
+    const msgs=q.filter(m=>m.seq>since).slice(0,100);
+    const rest=q.filter(m=>m.seq>since);
+    if(rest.length!==q.length){ v.queues[me.id]=rest; dirty=true; }
+    if(dirty)await this.saveVoice(v);
+    return {members:this.voiceList(v,g),msgs,seq:v.seq,
+            member:!!(v.members[me.id]&&v.members[me.id].epoch===epoch)};
+  }
+  async iceServers(){
+    const env=this.env||{};
+    if(env.ICE_SERVERS_JSON){ try{ const a=JSON.parse(env.ICE_SERVERS_JSON);
+      if(Array.isArray(a)&&a.length)return a; }catch(e){} }
+    const servers=[
+      {urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}
+    ];
+    // Cloudflare Realtime TURN relay fallback: short-lived credentials
+    // generated server-side from TURN_KEY_ID/TURN_KEY_SECRET secrets,
+    // cached in-isolate. Direct P2P is tried first by ICE; relay only
+    // carries media when NAT/firewall blocks direct paths.
+    if(env.TURN_KEY_ID&&env.TURN_KEY_SECRET){
+      if(this._turn&&this._turn.exp>Date.now())servers.push(this._turn.server);
+      else{
+        try{
+          const r=await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/'+
+            encodeURIComponent(env.TURN_KEY_ID)+'/credentials/generate-ice-servers',
+            {method:'POST',headers:{Authorization:'Bearer '+env.TURN_KEY_SECRET,
+             'content-type':'application/json','user-agent':'Mozilla/5.0 (compatible; StashVoice/1.0)'},body:JSON.stringify({ttl:86400})});
+          if(r.ok){ const d=await r.json(); const is=d.iceServers||d;
+            const urls=(Array.isArray(is.urls)?is.urls:[is.urls]).filter(u=>u&&!u.includes(':53'));
+            if(urls.length&&is.username&&is.credential){
+              this._turn={exp:Date.now()+12*3600e3,
+                server:{urls,username:is.username,credential:is.credential}};
+              servers.push(this._turn.server);
+            } }
+        }catch(e){}
+      }
+    }
+    if(env.TURN_URLS&&env.TURN_USERNAME&&env.TURN_CREDENTIAL){
+      servers.push({urls:String(env.TURN_URLS).split(',').map(u=>u.trim()).filter(Boolean),
+                    username:env.TURN_USERNAME,credential:env.TURN_CREDENTIAL});
+    }
+    return servers;
+  }
+  view(g,token,voice){
     const me=g.players.find(p=>p.token===token);
     return { code:g.code, phase:g.phase, maxPlayers:g.maxPlayers, host:g.host,
       players:g.players.map(p=>({id:p.id,name:p.name,bot:!!p.bot,count:p.hand.length})),
       you: me?{id:me.id,name:me.name,hand:me.hand}:null,
       current:g.current, direction:g.direction, top:g.discard[g.discard.length-1]||null,
       activeColor:g.activeColor, deckCount:g.deck.length, drewThisTurn:!!g.drew,
-      winner:g.winner||null, lastMove:g.lastMove||'', version:g.version||0, topSeq:g.topSeq||0 };
+      winner:g.winner||null, lastMove:g.lastMove||'', version:g.version||0, topSeq:g.topSeq||0,
+      voice:voice||[] };
   }
   start(g){
     g.deck=deck(); g.discard=[]; g.direction=1; g.winner=null; g.drew=false; g.topSeq=(g.topSeq||0)+1;
@@ -93,6 +241,30 @@ export class Room {
       }else{ g.lastMove=`${p.name} drew a card.`; g.current=this.nextId(g,1); g.botAt=Date.now()+1100; }
     }
   }
+  async webSocketMessage(ws,raw){
+    try{
+      const a=ws.deserializeAttachment(); if(!a)return;
+      const g=await this.load(); if(!g)return;
+      const me=g.players.find(p=>p.id===a.pid&&!p.bot); if(!me)return;
+      const body=JSON.parse(String(raw));
+      body.epoch=a.epoch;
+      const r=await this.handleVoice(g,me,body);
+      if(body.action==='ping'||body.action==='poll'||body.action==='join')
+        try{ ws.send(JSON.stringify({kind:'members',members:r.members,msgs:r.msgs,seq:r.seq})); }catch(e){}
+    }catch(e){}
+  }
+  async webSocketClose(ws){
+    try{
+      const a=ws.deserializeAttachment(); if(!a)return;
+      const v=await this.voiceState();
+      // Short grace for a reconnect (same epoch rejoins seamlessly),
+      // then presence expiry removes the member and tells the room.
+      const m=v.members[a.pid];
+      if(m&&m.epoch===a.epoch){ m.seen=Math.min(m.seen||0,Date.now()-15000); await this.saveVoice(v); }
+    }catch(e){}
+  }
+  async webSocketError(ws){ return this.webSocketClose(ws); }
+
   async fetch(req){
     const url=new URL(req.url); const body=req.method==='POST'?await req.json().catch(()=>({})):Object.fromEntries(url.searchParams);
     let g=await this.load();
@@ -122,10 +294,38 @@ export class Room {
         return json({code:g.code,token:me.token,state:this.view(g,me.token)});
       }
       const me=g.players.find(p=>p.token===body.token);
+      if(url.pathname==='/voice-ws'){
+        if(req.headers.get('upgrade')!=='websocket')return json({error:'Expected a websocket.'},426);
+        if(!me||me.bot)return json({error:'You are not in this game.'},403);
+        const epoch=String(url.searchParams.get('epoch')||'').slice(0,40);
+        const pair=new WebSocketPair();
+        this.state.acceptWebSocket(pair[1]);
+        pair[1].serializeAttachment({pid:me.id,epoch});
+        const r=await this.handleVoice(g,me,{action:'join',epoch,
+          muted:url.searchParams.get('muted')==='1',since:+url.searchParams.get('since')||0});
+        try{ pair[1].send(JSON.stringify({kind:'members',members:r.members,msgs:r.msgs,seq:r.seq})); }catch(e){}
+        return new Response(null,{status:101,webSocket:pair[0]});
+      }
+      if(url.pathname==='/voice'){
+        if(!me||me.bot)return json({error:'You are not in this game.'},403);
+        return json(await this.handleVoice(g,me,body));
+      }
+      if(url.pathname==='/ice'){
+        if(!me||me.bot)return json({error:'You are not in this game.'},403);
+        const servers=await this.iceServers();
+        return json({iceServers:servers,
+          relay:servers.some(x=>JSON.stringify(x.urls).includes('turn'))});
+      }
       if(url.pathname==='/state'){
         const cur=g.players.find(p=>p.id===g.current);
+        const v=await this.voiceState();
+        if(this.voicePrune(v,g))await this.saveVoice(v);
+        const vsig=this.voiceSig(v);
         if(g.phase==='play'&&cur&&cur.bot&&Date.now()>=(g.botAt||0)){ this.botMove(g); await this.save(g); }
-        return json({state:this.view(g,body.token)});
+        else if(body.v!==undefined&&+body.v===(g.version||0)&&body.vs===vsig)
+          return json({unchanged:1,version:g.version||0,vsig});
+        const st=this.view(g,body.token,this.voiceList(v,g)); st.vsig=vsig;
+        return json({state:st});
       }
       if(url.pathname==='/action'){
         if(!me)throw new Error('You are not in this game.');
@@ -150,7 +350,15 @@ export class Room {
         else if(t==='pass'){ if(!g.drew)throw new Error('Draw a card first.'); g.drew=false; g.lastMove=`${me.name} passed.`; g.current=this.nextId(g,1); g.botAt=Date.now()+1100; }
         else throw new Error('Unknown move.');
         await this.save(g);
-        return json({state:this.view(g,body.token)});
+        const v=await this.voiceState();
+        if(body.type==='leave'&&v.members[me.id]){
+          delete v.members[me.id]; delete v.queues[me.id];
+          this.voiceBroadcast(v,g,{kind:'peer-left',from:me.id},me.id);
+          this.voiceBroadcast(v,g,{kind:'members',members:this.voiceList(v,g)},me.id);
+          await this.saveVoice(v);
+        }
+        const st=this.view(g,body.token,this.voiceList(v,g)); st.vsig=this.voiceSig(v);
+        return json({state:st});
       }
       return json({error:'Not found'},404);
     }catch(e){ return json({error:e.message},400); }
@@ -158,16 +366,22 @@ export class Room {
 }
 
 export default {
-  async fetch(req,env){
+  async fetch(req,env,ctx){
     const url=new URL(req.url);
-    const etag='"'+VER+'"';
-    if(req.headers.get('if-none-match')===etag&&(url.pathname==='/'||url.pathname.startsWith('/g/')||url.pathname==='/og.png'||url.pathname==='/three.js'))
-      return new Response(null,{status:304,headers:{etag,'cache-control':url.pathname==='/'||url.pathname.startsWith('/g/')?'no-store':'public, max-age=31536000, immutable'}});
-    if(url.pathname==='/og.png'){const bin=atob(OG_B64);const bytes=new Uint8Array(bin.length);
-      for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-      return new Response(bytes,{headers:{'content-type':'image/png',etag,'cache-control':'public, max-age=31536000, immutable'}})}
-    if(url.pathname==='/three.js')return new Response(THREE_JS,{headers:{'content-type':'text/javascript; charset=utf-8',etag,'cache-control':'public, max-age=31536000, immutable'}});
-    if(url.pathname==='/api/health')return json({ok:true,service:'stash',version:VER,time:Date.now()});
+    const asset=ASSETS[url.pathname], bin=BINASSETS[url.pathname];
+    if(asset||bin){
+      const [body,type,etagv]=asset||bin; const etag='"'+etagv+'"';
+      const cc=url.pathname==='/sw.js'?'no-cache':'public, max-age=31536000, immutable';
+      if(req.headers.get('if-none-match')===etag)return new Response(null,{status:304,headers:{etag,'cache-control':cc}});
+      const cache=caches.default, key=new Request(url.origin+url.pathname+'?v='+etagv);
+      const hit=await cache.match(key); if(hit)return hit;
+      let bytes=body;
+      if(bin){const raw=atob(body);bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)}
+      const r=new Response(bytes,{headers:{'content-type':type,etag,'cache-control':cc}});
+      if(ctx&&url.pathname!=='/sw.js')ctx.waitUntil(cache.put(key,r.clone()));
+      return r;
+    }
+    if(url.pathname==='/api/health')return json({ok:true,service:'stash',version:VER,voice:1,time:Date.now()});
     if(url.pathname.startsWith('/api/')){
       let body={};
       if(req.method==='POST'){ body=await req.clone().json().catch(()=>({})); }
@@ -184,14 +398,16 @@ export default {
       if(!/^[A-Z0-9]{4,8}$/.test(code))return json({error:'Game not found. Check the code.'},404);
       const stub=env.ROOM.get(env.ROOM.idFromName(code));
       const inner=url.pathname.replace('/api','');
+      if(inner==='/voice-ws')
+        return stub.fetch(new Request('https://room/voice-ws?'+url.searchParams.toString(),
+          {headers:req.headers}));
       if(req.method==='POST')return stub.fetch('https://room'+inner,{method:'POST',body:JSON.stringify({...body,code})});
       return stub.fetch('https://room'+inner+'?'+url.searchParams.toString());
     }
-    // SPA + share links: / and /g/CODE both serve the app (client reads the code)
     let html=HTML;
     const m=url.pathname.match(/^\/g\/([A-Za-z0-9]+)/);
     if(m)html=html.replace('Stash — join my game',`Stash — join game ${m[1].toUpperCase()}`)
                  .replace('og:url" content="https://stash.reold.top/"',`og:url" content="https://stash.reold.top/g/${m[1].toUpperCase()}"`);
-    return new Response(html,{headers:{'content-type':'text/html; charset=utf-8',etag,'cache-control':'no-store'}});
+    return new Response(html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});
   }
 };
