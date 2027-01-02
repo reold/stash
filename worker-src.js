@@ -27,7 +27,40 @@ const label=c=> c.k==='num'?`${c.c} ${c.v}`:c.k==='plus2'?`${c.c} +2`:c.k==='plu
 export class Room {
   constructor(state,env){ this.state=state; this.env=env||{}; }
   async load(){ return await this.state.storage.get('g'); }
-  async save(g){ g.version=(g.version||0)+1; g.updated=Date.now(); await this.state.storage.put('g',g); }
+  async save(g){ g.version=(g.version||0)+1; g.updated=Date.now(); await this.state.storage.put('g',g); await this.ensureAlarm(g); }
+
+  // ---- Room TTL ----
+  // Ephemeral rooms must not persist forever: the DO deletes itself
+  // after 7 days idle (24h once the game is done). Idle means no
+  // touch: save() refreshes the alarm on every game change, and
+  // fetch() re-checks at most hourly per isolate so rooms created
+  // before this existed (and lobby/poll-only rooms) get an alarm on
+  // their next touch. setAlarm counts as a storage write, so only
+  // reset it when the desired time drifts >1h from the current one
+  // (phase change done<->play drifts days, so it always resets).
+  // Best-effort: a retention failure must never break a game.
+  async ensureAlarm(g){
+    try{
+      const ttl=g.phase==='done'?24*3600e3:7*24*3600e3;
+      const due=Date.now()+ttl;
+      const cur=await this.state.storage.getAlarm();
+      if(!cur||Math.abs(cur-due)>3600e3){ await this.state.storage.setAlarm(due); this._alarmDue=due; }
+      else this._alarmDue=cur;
+    }catch(e){}
+  }
+  async alarm(){
+    const g=await this.load().catch(()=>null);
+    if(g){
+      // Throttled resets can leave the alarm up to 1h early relative
+      // to the last save; never delete before the save-based due.
+      const ttl=g.phase==='done'?24*3600e3:7*24*3600e3;
+      const due=(g.updated||0)+ttl;
+      if(Date.now()<due-60e3){ await this.state.storage.setAlarm(due); this._alarmDue=due; return; }
+    }
+    await this.state.storage.deleteAll();
+    await this.state.storage.deleteAlarm();
+    this._v=null; this._vp=null; this._alarmDue=null; this._alarmCheck=0;
+  }
 
   // ---- Voice chat signaling ----
   // WebRTC mesh (<=4 players) with signaling relayed through this room.
@@ -185,7 +218,7 @@ export class Room {
       current:g.current, direction:g.direction, top:g.discard[g.discard.length-1]||null,
       activeColor:g.activeColor, deckCount:g.deck.length, drewThisTurn:!!g.drew,
       winner:g.winner||null, lastMove:g.lastMove||'', version:g.version||0, topSeq:g.topSeq||0,
-      voice:voice||[] };
+      expiresAt:this._alarmDue||null, voice:voice||[] };
   }
   start(g){
     g.deck=deck(); g.discard=[]; g.direction=1; g.winner=null; g.drew=false; g.topSeq=(g.topSeq||0)+1;
@@ -283,6 +316,9 @@ export class Room {
         return json({code:g.code,token:me.token,state:this.view(g,me.token)});
       }
       if(!g)throw new Error('Game not found. Check the code.');
+      // TTL touch: hourly per isolate, so pre-TTL rooms get an alarm
+      // on next touch without a storage read on every ~1s poll.
+      if(Date.now()-(this._alarmCheck||0)>3600e3){ this._alarmCheck=Date.now(); await this.ensureAlarm(g); }
       if(url.pathname==='/join'){
         const name=String(body.name||'Player').slice(0,16);
         const existing=g.players.find(p=>p.name.toLowerCase()===name.toLowerCase()&&!p.bot);
